@@ -2,6 +2,7 @@
 
 using System.Threading.Tasks;
 
+namespace Einsatzplanung.GUI.Services {
 	public interface IPopupService {
 		
 		///  <summary>
@@ -26,4 +27,4 @@ using System.Threading.Tasks;
 		///  <param name="title"> <see cref="string"/> </param>
 		///  <param name="message"><see cref="string"/> </param>
 		void Warn(string errorMessage,string title = "Error", string message = "Ein fehler ist aufgetreten!");
-	}
+}
