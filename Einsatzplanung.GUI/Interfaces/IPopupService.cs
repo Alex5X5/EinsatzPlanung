@@ -2,7 +2,6 @@
 
 using System.Threading.Tasks;
 
-namespace Einsatzplanung.GUI.Services {
 	public interface IPopupService {
 		
 		///  <summary>
