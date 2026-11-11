@@ -85,7 +85,11 @@ public partial class SaveViewModel : ViewModelBase {
 			MessageColor = new SolidColorBrush(OkColor);
 			var watch = Stopwatch.StartNew();
 			var plan = await generator.GeneratePlanAsync(config);
-			await export.ExportPlanAsync(GetFileName(), plan);
+			await Task.Run(
+				() => {
+					export.ExportPlan(GetFileName(), plan);
+					
+				});
 			watch.Stop();
 			Console.WriteLine($"Generating took {watch.ElapsedMilliseconds} ms");
 			ErrorString = "Erfolgreich Exportiert";
