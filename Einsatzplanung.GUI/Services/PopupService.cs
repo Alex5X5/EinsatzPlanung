@@ -1,7 +1,4 @@
-﻿using Einsatzplanung.GUI.Interfaces;
-using Einsatzplanung.GUI.Windows.PopUp;
-
-using System;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace Einsatzplanung.GUI.Services;
 
@@ -37,7 +34,10 @@ using System.Threading.Tasks;
 			if (owner is null) 
 				return;
 			
-			
+			var vm = new NotifyPopupViewModel(title, message);
+			var window = new NotifyPopupView {
+				DataContext = vm
+			};
 
 			window.ShowDialog(owner);
 		}
