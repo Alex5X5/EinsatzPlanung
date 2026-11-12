@@ -20,6 +20,8 @@ using Einsatzplanung.GUI.Interfaces;
 using Einsatzplanung.GUI.Services;
 
 using Einsatzplanung.GUI.ViewModels.Edit;
+using Einsatzplanung.GUI.Services;
+using Einsatzplanung.GUI.Interfaces;
 
 using Einsatzplanung.Input.Interfaces;
 using Einsatzplanung.Input.Services;
