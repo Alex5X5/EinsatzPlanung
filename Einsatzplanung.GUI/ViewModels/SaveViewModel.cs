@@ -76,11 +76,6 @@ public partial class SaveViewModel : ViewModelBase {
 	[RelayCommand]
 	private async Task Export() {
 		ErrorString = ""; //Resetting Error Message when trying to export again
-		var generator = App.GetRequiredService<SolverGeneratorService>();
-		var export = App.GetRequiredService<IPlanExportService>();
-		var config = new GeneratorConfig() {
-			GroupsToExport = ClassesNamesForSave.Select(card => new KeyValuePair<Guid, bool>(card.Config.Id, card.IsSelected)).ToDictionary()
-		};
 		IPopupService popupService = App.Current.Services.GetRequiredService<IPopupService>();
 		try {
 			MessageColor = new SolidColorBrush(OkColor);
