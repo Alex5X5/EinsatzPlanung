@@ -1,4 +1,6 @@
-﻿namespace Einsatzplanung.GUI.ViewModels;
+﻿using Einsatzplanung.GUI.Interfaces;
+
+namespace Einsatzplanung.GUI.ViewModels;
 
 using Avalonia.Media;
 
@@ -73,7 +75,7 @@ public partial class SaveViewModel : ViewModelBase {
 
 	[RelayCommand]
 	private async Task Export() {
-		ErrorString = "Wird Exportiert";
+		ErrorString = ""; //Resetting Error Message when trying to export again
 		var generator = App.GetRequiredService<SolverGeneratorService>();
 		var export = App.GetRequiredService<IPlanExportService>();
 		var config = new GeneratorConfig() {
