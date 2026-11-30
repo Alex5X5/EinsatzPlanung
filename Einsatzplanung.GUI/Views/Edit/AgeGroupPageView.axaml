@@ -80,15 +80,14 @@
                                         ToolTip.Tip="Name der Klasse" />
                             </ct:ExtendingCard.HeaderContent>
 
-                            <StackPanel Spacing="12">
-                                <TextBox Text="{Binding SchoolWeeks, Mode=TwoWay}"
-                                         PlaceholderText="Schulwochen (z. B. 1, 2, 3)"
-                                         TextWrapping="NoWrap"
-                                         Foreground="{DynamicResource AppForegroundBrush}"
-                                         HorizontalAlignment="Stretch"
-                                         HorizontalContentAlignment="Center"
-                                         VerticalContentAlignment="Center"
-                                         ToolTip.Tip="Schulwochen, durch Kommas getrennt" />
+                            <TextBox Text="{Binding SchoolWeeks, Mode=TwoWay}"
+                                        PlaceholderText="Schulwochen (z. B. 1, 2, 3)"
+                                        TextWrapping="NoWrap"
+                                        Foreground="{DynamicResource AppForegroundBrush}"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        ToolTip.Tip="Schulwochen, durch Kommas getrennt" />
 
                                 <ItemsControl ItemsSource="{Binding Topics}"
                                               ItemsPanel="{StaticResource ExtendingCardItemsPanel}">
@@ -115,7 +114,6 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                            </StackPanel>
 
                             </ct:ExtendingCard>
                         </DataTemplate>
