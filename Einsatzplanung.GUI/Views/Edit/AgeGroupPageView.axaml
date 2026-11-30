@@ -71,23 +71,23 @@
                                                      ToolTip.Tip="Zugeteilter Ausbilder" />
 
                                 <TextBox Text="{Binding Header, Mode=TwoWay}"
-                                        PlaceholderText="Name der Klasse"
-                                        TextWrapping="NoWrap"
-                                        Foreground="{DynamicResource AppForegroundBrush}"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Center"
-                                        VerticalContentAlignment="Center"
-                                        ToolTip.Tip="Name der Klasse" />
+                                         PlaceholderText="Name der Klasse"
+                                         TextWrapping="NoWrap"
+                                         Foreground="{DynamicResource AppForegroundBrush}"
+                                         HorizontalAlignment="Stretch"
+                                         HorizontalContentAlignment="Center"
+                                         VerticalContentAlignment="Center"
+                                         ToolTip.Tip="Name der Klasse" />
                             </ct:ExtendingCard.HeaderContent>
 
                             <TextBox Text="{Binding SchoolWeeks, Mode=TwoWay}"
-                                        PlaceholderText="Schulwochen (z. B. 1, 2, 3)"
-                                        TextWrapping="NoWrap"
-                                        Foreground="{DynamicResource AppForegroundBrush}"
-                                        HorizontalAlignment="Stretch"
+                                     PlaceholderText="Schulwochen (z. B. 1, 2, 3)"
+                                     TextWrapping="NoWrap"
+                                     Foreground="{DynamicResource AppForegroundBrush}"
+                                     HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Center"
-                                        VerticalContentAlignment="Center"
-                                        ToolTip.Tip="Schulwochen, durch Kommas getrennt" />
+                                     VerticalContentAlignment="Center"
+                                     ToolTip.Tip="Schulwochen, durch Kommas getrennt" />
 
                                 <ItemsControl ItemsSource="{Binding Topics}"
                                               ItemsPanel="{StaticResource ExtendingCardItemsPanel}">
