@@ -92,7 +92,7 @@ public class SolverGeneratorService : IGeneratorService {
 				var totalWeeksInLevel = blocks.Sum(block => block.Count);
 
 				if (weekOffset + totalWeeksInLevel > validWeeks.Count)
-					throw new InvalidOperationException($"Not enough remaining school weeks for level {blocks.Key} for group '{group.Name}'.");
+					throw new InvalidOperationException($"Not enough remaining weeks in year, to schedule weeks with topic {blocks.Key} for group '{group.Name}'.");
 
 				var levelWeeks = validWeeks.Skip(weekOffset).Take(totalWeeksInLevel).ToList();
 				weekOffset += totalWeeksInLevel;

@@ -74,10 +74,7 @@ public partial class SaveViewModel : ViewModelBase {
 		try {
 			var watch = Stopwatch.StartNew();
 			var plan = await generator.GeneratePlanAsync(config);
-			await Task.Run(
-				() => {
-					export.ExportPlan(GetFileName(), plan);
-				});
+			await export.ExportPlanAsync(GetFileName(), plan);
 			watch.Stop();
 			Console.WriteLine($"Generating took {watch.ElapsedMilliseconds} ms");
 		} catch(Exception e) {

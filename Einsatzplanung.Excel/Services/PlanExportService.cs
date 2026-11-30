@@ -11,6 +11,7 @@ using ClosedXML.Excel;
 using Einsatzplanung.Excel.Interfaces;
 using Einsatzplanung.Util.Services;
 using Einsatzplanung.Types.Models.Generation;
+using System.Threading.Tasks;
 
 public sealed class PlanExportService : IPlanExportService {
 	
@@ -60,72 +61,73 @@ public sealed class PlanExportService : IPlanExportService {
 		worksheet.Cell(HEADER_ROW, WEEK_COLUMN).Value = "KW";
 	}
 
-	public void ExportPlan(string filePath, Plan plan) {
-		XLWorkbook workbook = new();
-		var worksheet = workbook.Worksheets.Add($"{_yearStartDate.Year}_{_yearStartDate.Year+1}");
+	public async Task ExportPlanAsync(string filePath, Plan plan) {
+		await Task.Run(
+			() => {
 
-		SetHeader(worksheet);
+				XLWorkbook workbook = new();
+				var worksheet = workbook.Worksheets.Add($"{_yearStartDate.Year}_{_yearStartDate.Year + 1}");
 
-		// Calculate all weeks in range
-		var weeks = GetWeeksInRange(_yearStartDate, _yearEndDate);
+				SetHeader(worksheet);
 
-		// Week dates header
-		int colIndex = 6; // Column F
-		foreach (var weekStart in weeks) {
-			var cell = worksheet.Cell(3, colIndex);
-			cell.Value = weekStart.ToString("dd.MM.yyyy");
-			cell.Style.Alignment.SetTextRotation(90);
-			colIndex++;
-		}
+				// Calculate all weeks in range
+				var weeks = GetWeeksInRange(_yearStartDate, _yearEndDate);
 
-		// Week numbers header
-		colIndex = 6;
-		foreach (var weekStart in weeks)
-		{
-			worksheet.Cell(DAY_COLUMN, colIndex).Value = GetIsoWeek(weekStart);
-			colIndex++;
-		}
-
-		// Data rows
-		int rowIndex = 5;
-		foreach (var (group, assignments) in plan.Assignments)
-		{
-			// 5 rows per group (Mo-Fr)
-			for (int day = 0; day < 5; day++)
-			{
-				worksheet.Cell(rowIndex, YEAR_COLUMN).Value = day == 0 ? "1. Lj." : "";
-				worksheet.Cell(rowIndex, GROUP_COLUMN).Value = day == 0 ? group.Name : "";
-				worksheet.Cell(rowIndex, TEACHER_COLUMN).Value = day == 0 ? group.Teacher.Abbreviation : "";
-				worksheet.Cell(rowIndex, DAY_COLUMN).Value = GetDayName(day);
-				
-				colIndex = 6;
+				// Week dates header
+				int colIndex = 6; // Column F
 				foreach (var weekStart in weeks) {
-					// DateTime currentDate = weekStart.AddDays(day);
-					if (assignments.TryGetValue(weekStart, out var assignment)) {
-						if (assignment.IsHoliday[day]) {
-							worksheet.Cell(rowIndex, colIndex).Value = "U";
-							worksheet.Cell(rowIndex, colIndex).Style.Font.Bold = true;
-							worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(Color.White);
-						} else {
-							worksheet.Cell(rowIndex, colIndex).Value = assignment.Trainer;
-							if (ColorTranslator.FromHtml(assignment.BlockColor) is var color && color != Color.Empty) {
-								Color foregroundColor = GetForeGroundColorFromBlockColor(color);
-								worksheet.Cell(rowIndex, colIndex).Style.Font.FontColor = XLColor.FromColor(foregroundColor);
-								worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(color);
-							}
-						}
-					} else {
-						worksheet.Cell(rowIndex, colIndex).Value = "X";
-					}
+					var cell = worksheet.Cell(3, colIndex);
+					cell.Value = weekStart.ToString("dd.MM.yyyy");
+					cell.Style.Alignment.SetTextRotation(90);
 					colIndex++;
 				}
 
-				rowIndex++;
-			}
-		}
+				// Week numbers header
+				colIndex = 6;
+				foreach (var weekStart in weeks) {
+					worksheet.Cell(DAY_COLUMN, colIndex).Value = GetIsoWeek(weekStart);
+					colIndex++;
+				}
 
-		worksheet.Columns().AdjustToContents();
-		workbook.SaveAs(filePath);
+				// Data rows
+				int rowIndex = 5;
+				foreach (var (group, assignments) in plan.Assignments) {
+					// 5 rows per group (Mo-Fr)
+					for (int day = 0; day < 5; day++) {
+						worksheet.Cell(rowIndex, YEAR_COLUMN).Value = day == 0 ? "1. Lj." : "";
+						worksheet.Cell(rowIndex, GROUP_COLUMN).Value = day == 0 ? group.Name : "";
+						worksheet.Cell(rowIndex, TEACHER_COLUMN).Value = day == 0 ? group.Teacher.Abbreviation : "";
+						worksheet.Cell(rowIndex, DAY_COLUMN).Value = GetDayName(day);
+
+						colIndex = 6;
+						foreach (var weekStart in weeks) {
+							// DateTime currentDate = weekStart.AddDays(day);
+							if (assignments.TryGetValue(weekStart, out var assignment)) {
+								if (assignment.IsHoliday[day]) {
+									worksheet.Cell(rowIndex, colIndex).Value = "U";
+									worksheet.Cell(rowIndex, colIndex).Style.Font.Bold = true;
+									worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(Color.White);
+								} else {
+									worksheet.Cell(rowIndex, colIndex).Value = assignment.Trainer;
+									if (ColorTranslator.FromHtml(assignment.BlockColor) is var color && color != Color.Empty) {
+										Color foregroundColor = GetForeGroundColorFromBlockColor(color);
+										worksheet.Cell(rowIndex, colIndex).Style.Font.FontColor = XLColor.FromColor(foregroundColor);
+										worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(color);
+									}
+								}
+							} else {
+								worksheet.Cell(rowIndex, colIndex).Value = "X";
+							}
+							colIndex++;
+						}
+
+						rowIndex++;
+					}
+				}
+
+				worksheet.Columns().AdjustToContents();
+				workbook.SaveAs(filePath);
+			});
 	}
 
 	[Obsolete("This method is deprecated and will be removed in a future release. Please use ExportPlan instead.")]
