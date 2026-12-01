@@ -40,7 +40,7 @@
                 <Panel>
                     <StackPanel Name="PART_RowsPanel"
                                 HorizontalAlignment="Center"
-                                Orientation="Horizontal"
+                                Orientation="Vertical"
                                 Spacing="{TemplateBinding HorizontalSpacing}"/>
                 </Panel>
             </ControlTemplate>
