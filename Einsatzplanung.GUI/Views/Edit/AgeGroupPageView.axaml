@@ -101,25 +101,41 @@
                                             <DataTemplate x:DataType="vm:BlockCardViewModel">
                     
                                                 <ct:RemovableCard RemoveButtonCommand="{Binding RemoveCommand}">
-                                                
-                                                    <Grid ColumnDefinitions="19*, *, 3*">
                                                     
-                                                        <ct:NoScrollComboBox Grid.Column="0"
-                                                                             ItemsSource="{Binding TopicNames}"
-                                                                             SelectedItem="{Binding Header, Mode=TwoWay}"
-                                                                             Foreground="{DynamicResource AppForegroundBrush}"
-                                                                             HorizontalAlignment="Stretch"
-                                                                             VerticalContentAlignment="Center"
-                                                                             ToolTip.Tip="Der Name des Themas" />
-                                                        <TextBox Grid.Column="2"
-                                                                 Text="{Binding Count, Mode=TwoWay}"
+                                                    <StackPanel Orientation="Vertical"
+                                                                Spacing="10">
+                                                        
+                                                        <Grid ColumnDefinitions="19*, *, 3*"
+                                                              HorizontalAlignment="Stretch">
+                                                    
+                                                            <ct:NoScrollComboBox Grid.Column="0"
+                                                                                 ItemsSource="{Binding TopicNames}"
+                                                                                 SelectedItem="{Binding Header, Mode=TwoWay}"
+                                                                                 Foreground="{DynamicResource AppForegroundBrush}"
+                                                                                 HorizontalAlignment="Stretch"
+                                                                                 VerticalContentAlignment="Stretch"
+                                                                                 ToolTip.Tip="Der Name des Themas"/>
+
+                                                            <TextBox Grid.Column="2"
+                                                                     Text="{Binding Count, Mode=TwoWay}"
+                                                                     TextWrapping="NoWrap"
+                                                                     Foreground="{DynamicResource AppForegroundBrush}"
+                                                                     HorizontalContentAlignment="Stretch"
+                                                                     VerticalContentAlignment="Stretch"
+                                                                     ToolTip.Tip="Die Anzahl an Wochen des Themas"/>
+                                                            
+                                                        </Grid>
+
+                                                        <TextBox IsVisible="{Binding HasDate}"
+                                                                 Text="{Binding DateText, Mode=TwoWay}"
                                                                  TextWrapping="NoWrap"
                                                                  Foreground="{DynamicResource AppForegroundBrush}"
                                                                  HorizontalContentAlignment="Center"
                                                                  VerticalContentAlignment="Center"
-                                                                 ToolTip.Tip="Die Anzahl an Wochen des Themas" />
-                                                    
-                                                    </Grid>
+                                                                 PlaceholderText="TT.MM.JJJJ - TT.MM.JJJJ"
+                                                                 ToolTip.Tip="Der Zeitraum des Themas"/>
+
+                                                    </StackPanel>
                                                     
                                                 </ct:RemovableCard>
                     
