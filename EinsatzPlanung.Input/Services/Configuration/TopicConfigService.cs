@@ -14,6 +14,7 @@ public class TopicConfigService : ConfigServiceBase<TopicConfig> {
 	private const int NAME_COLUMN_INDEX = 0;
 	private const int COLOR_COLUMN_INDEX = 1;
 	private const int LEVEL_COLUMN_INDEX = 2;
+	private const int HAS_DATE_COLUMN_INDEX = 3;
 
 	public TopicConfigService(IExcelImportService importService) : base(importService) { }
 
@@ -40,11 +41,14 @@ public class TopicConfigService : ConfigServiceBase<TopicConfig> {
 			if (string.IsNullOrEmpty(level))
 				level = Convert.ToString(levelCounter++);
 
+			var hasDate = table[row, HAS_DATE_COLUMN_INDEX]?.Value == "Ja";
+
 			TopicConfig config = new() {
 				Id = Guid.NewGuid(),
 				Name = name,
 				Color = color,
-				Level = level
+				Level = level,
+				HasDate = hasDate
 			};
 
 			topics.Add(config);

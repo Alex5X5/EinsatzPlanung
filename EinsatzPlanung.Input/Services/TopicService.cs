@@ -15,7 +15,8 @@ public class TopicService : EntitiyServiceBase<Topic, TopicConfig> {
 			Id = config.Id,
 			Name = config.Name,
 			Level = int.TryParse(config.Level, out var level) ? level : 0,
-			Color = config.Color
+			Color = config.Color,
+			HasDate = config.HasDate
 		};
 	}
 }
