@@ -69,25 +69,34 @@
                 <ct:LevelItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TopicCardViewModel">
                         <ct:RemovableCard RemoveButtonCommand="{Binding RemoveCommand}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBox Text="{Binding Header, Mode=TwoWay}"
-                                         PlaceholderText="Name des Themas"
-                                         TextWrapping="NoWrap"
-                                         Margin="0,0,10,0"
-                                         Foreground="{DynamicResource AppForegroundBrush}"
-                                         HorizontalContentAlignment="Center"
-                                         VerticalContentAlignment="Center"
-                                         ToolTip.Tip="Der Name des Themas"/>
-                                <ColorPicker Color="{Binding SelectedColor, Mode=TwoWay}"
-                                             HorizontalAlignment="Stretch"
-                                             ToolTip.Tip="Die Farbe die das Thema im Einsatzplan haben wird"/>
+                            <StackPanel Orientation="Vertical">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox Text="{Binding Header, Mode=TwoWay}"
+                                             PlaceholderText="Name des Themas"
+                                             TextWrapping="NoWrap"
+                                             Margin="0,0,10,0"
+                                             Foreground="{DynamicResource AppForegroundBrush}"
+                                             HorizontalContentAlignment="Center"
+                                             VerticalContentAlignment="Center"
+                                             ToolTip.Tip="Der Name des Themas"/>
+                                    <ColorPicker Color="{Binding SelectedColor, Mode=TwoWay}"
+                                                 HorizontalAlignment="Stretch"
+                                                 ToolTip.Tip="Die Farbe die das Thema im Einsatzplan haben wird"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox IsChecked="{Binding HasDate, Mode=TwoWay}"
+                                              Content="Fester Zeitraum"
+                                              Margin="10,0,0,0"
+                                              VerticalAlignment="Center"
+                                              ToolTip.Tip="Gibt an, ob für dieses Thema in einem Vorgegebenen Zeitraum stattfindet"/>
+                                </StackPanel>
                             </StackPanel>
                         </ct:RemovableCard>
                     </DataTemplate>
                 </ct:LevelItemsControl.ItemTemplate>
             </ct:LevelItemsControl>
             <ct:GroupItemsControl ItemsSource="{Binding Groups}"
-                                   IsVisible="{Binding ShowGroupsView}" />
+                                  IsVisible="{Binding ShowGroupsView}" />
         </Panel>		
 	</ScrollViewer>
 </UserControl>

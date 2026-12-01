@@ -10,11 +10,14 @@ public class Topic : Entity {
 
     public required int Level { get; set; }
 
+	public required bool HasDate { get; set; }
+
 	public static Topic Default => new() {
 		Id = new Guid("00000000-0000-0000-0000-000000000acc"),
 		Name = "",
 		Color = "#FFFFFF",
-		Level = 1
+		Level = 1,
+		HasDate = false
 	};
 
 	public override string ToString() {

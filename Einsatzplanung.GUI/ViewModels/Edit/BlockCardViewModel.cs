@@ -17,8 +17,13 @@ public partial class BlockCardViewModel : CardViewModel, IRemovableCardViewModel
 
 	private IConfigService<TopicConfig> topicService;
 
+	public bool HasDate { get; private set; }
+
 	[ObservableProperty]
-	private string count;
+	private string count = "1";
+
+	[ObservableProperty]
+	private string dateText = "";
 
 	public ObservableCollection<string> TopicNames { get; private set; }
 	
@@ -29,6 +34,12 @@ public partial class BlockCardViewModel : CardViewModel, IRemovableCardViewModel
 
 		Config = block;
 		Count = Config.Count.ToString();
+		HasDate = Config.Topic.HasDate;
+		Console.WriteLine($"hasDate:{HasDate}");
+		if (HasDate)
+			DateText = $"{block.From:dd.MM.yyyy} - {block.To:dd.MM.yyyy}";
+		else
+			DateText = "";
 
 		Task.Run(async ()=>{
 			var topics = await topicService.GetDataAsync();

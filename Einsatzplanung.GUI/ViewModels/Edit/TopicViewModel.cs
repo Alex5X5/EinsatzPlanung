@@ -31,9 +31,9 @@ public partial class TopicViewModel : ViewModelBase, IEditViewChild {
 	[ObservableProperty]
 	private int activeCardIndex = -1;
 
-	public bool ShowLevelView { get; } = false;
+	public bool ShowLevelView { get; } = true;
 
-	public bool ShowGroupsView { get; } = true;
+	public bool ShowGroupsView { get; } = false;
 
 	public TopicViewModel(IConfigService<TopicConfig> configService, IConfigExportService<TopicConfig> exportService) {
 		this.exportService = exportService;
@@ -46,7 +46,8 @@ public partial class TopicViewModel : ViewModelBase, IEditViewChild {
 			Id = Guid.NewGuid(),
 			Name = "",
 			Color = "#FFFFFF",
-			Level = Convert.ToString(Cards.Count)
+			Level = Convert.ToString(Cards.Count),
+			HasDate = false
 		};
 		ObservableCollection<TopicCardViewModel> col = [];
 		col.Add(new TopicCardViewModel(topic, RemoveCardCommand, Cards.Count));
@@ -139,7 +140,8 @@ public partial class TopicViewModel : ViewModelBase, IEditViewChild {
 						Id = card.Topic.Id,
 						Name = card.Header,
 						Level = levelIndex.ToString(),
-						Color = card.SelectedColor.ToRgbHex()
+						Color = card.SelectedColor.ToRgbHex(),
+						HasDate = card.HasDate
 					};
 					topics.Add(topic);
 				}
