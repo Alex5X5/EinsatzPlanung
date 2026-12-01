@@ -19,7 +19,7 @@ public class GroupExportService : IConfigExportService<AgeGroupConfig> {
 	public async Task ExportAsync(string filePath, List<AgeGroupConfig> ageGroups) {
 		await Task.Run(() => {
 			Table table = new();
-			table.AddRow(["Lehrjahr", "Klasse", "Ausbilder", "Schulwochen", "Thema", "Wochen"]);
+			table.AddRow(["Lehrjahr", "Klasse", "Ausbilder", "Schulwochen", "Thema", "Wochen", "Von", "Bis"]);
 
 			bool isAgeGroupRow = false;
 			bool isGroupRow = false;
@@ -35,14 +35,20 @@ public class GroupExportService : IConfigExportService<AgeGroupConfig> {
 					for (int i = 0; i < rows; i++) {
 						bool isSchoolRow = group.SchoolWeeks.Count > i;
 						bool isBlockRow = group.Blocks.Count > i;
+						bool isIntervallRow = isBlockRow && (group.Blocks[i].From.HasValue || group.Blocks[i].To.HasValue);
 
+						string from = isIntervallRow && group.Blocks[i].From.HasValue ? group.Blocks[i].From!.Value.ToString() : "";
+						string to = isIntervallRow && group.Blocks[i].To.HasValue ? group.Blocks[i].To!.Value.ToString() : "";
+						
 						table.AddRow([
 							isAgeGroupRow ? agegroup.Name.ToString() : "",
 							isGroupRow ? group.Name.ToString() : "",
 							isGroupRow ? group.Teacher.Abbreviation : "",
 							isSchoolRow ? group.SchoolWeeks[i].ToString() : "",
 				 			isBlockRow ? group.Blocks[i].Topic.Name.ToString() : "",
-				 			isBlockRow ? group.Blocks[i].Count.ToString() : ""
+				 			isBlockRow ? group.Blocks[i].Count.ToString() : "",
+				 			isIntervallRow && group.Blocks[i].From.HasValue ? group.Blocks[i].From!.Value.ToString("dd.MM.yyyy") : "",
+				 			isIntervallRow && group.Blocks[i].To.HasValue ? group.Blocks[i].To!.Value.ToString("dd.MM.yyyy") : ""
 						]);
 
 						isAgeGroupRow = false;

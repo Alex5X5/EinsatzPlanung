@@ -3,6 +3,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Globalization;
 using System.Collections.Generic;
 
 using Einsatzplanung.Excel.Interfaces;
@@ -18,6 +19,8 @@ public class AgeGroupConfigService : ConfigServiceBase<AgeGroupConfig> {
 	private const int SCOOLWEEK_COLUMN_INDEX = 3;
 	private const int TOPIC_COLUMN_INDEX = 4;
 	private const int TOPIC_WEEKS_COLUMN_INDEX = 5;
+	private const int TOPIC_FROM_COLUMN_INDEX = 6;
+	private const int TOPIC_TO_COLUMN_INDEX = 7;
 
 	private IConfigService<TopicConfig> topicService;
 	private IConfigService<TeacherConfig> teacherService;
@@ -72,12 +75,26 @@ public class AgeGroupConfigService : ConfigServiceBase<AgeGroupConfig> {
 			if (int.TryParse(table[row, TOPIC_WEEKS_COLUMN_INDEX]?.Value ?? "", out var topicWeeks)) {
 				string topicName = table[row, TOPIC_COLUMN_INDEX]?.Value ?? "";
 				var topic = await topicService.TryGetByNameAsync(topicName);
-				if (topic.Success)
-					groupBuilder.AddBlock(new BlockConfig() {
+				if (topic.Success) {
+					var block = new BlockConfig() {
 						Id = Guid.NewGuid(),
 						Count = topicWeeks,
-						Topic = topic.Value!
-					});
+						Topic = topic.Value!,
+						From = null,
+						To = null
+					};
+
+					if (topic.Value!.HasDate) {
+						string dateString;
+						dateString = table[row, TOPIC_FROM_COLUMN_INDEX]?.Value ?? "";
+						if (DateTime.TryParseExact(dateString, "dd.MM.yyyy", null, DateTimeStyles.None, out DateTime from))
+							block.From = from;
+						dateString = table[row, TOPIC_TO_COLUMN_INDEX]?.Value ?? "";
+						if (DateTime.TryParseExact(dateString, "dd.MM.yyyy", null, DateTimeStyles.None, out DateTime to))
+							block.To = to;
+					}
+					groupBuilder.AddBlock(block);
+				}
 			}
 		}
 
@@ -103,6 +120,8 @@ public class AgeGroupConfigService : ConfigServiceBase<AgeGroupConfig> {
 								Id = oldBlock.Id,
 								Count = oldBlock.Count,
 								Topic = await topicService.GetByIdAsync(oldBlock.Topic.Id) ?? TopicConfig.Default,
+								From = oldBlock.From,
+								To = oldBlock.To
 							};
 
 							blocks.Add(block);

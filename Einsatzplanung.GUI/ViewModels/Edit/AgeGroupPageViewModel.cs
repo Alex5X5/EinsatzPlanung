@@ -5,6 +5,7 @@ namespace Einsatzplanung.GUI.ViewModels.Edit;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -139,7 +140,19 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 									Id = blockCard.Config.Id,
 									Count = int.TryParse(blockCard.Count, out var count) ? count : blockCard.Config.Count,
 									Topic = topicOption.Value!,
+									From = null,
+									To = null
 								};
+
+								if (topicOption.Value!.HasDate) {
+									var parts = blockCard.DateText.Split(" - ") ?? [];
+									if (parts.Length >= 1)
+										if (DateTime.TryParseExact(parts[0], "dd.MM.yyyy", null, DateTimeStyles.None, out DateTime date))
+											block.From = date;
+									if (parts.Length >= 2)
+										if (DateTime.TryParseExact(parts[1], "dd.MM.yyyy", null, DateTimeStyles.None, out DateTime date))
+											block.To = date;
+								}
 
 								blocks.Add(block);
 							}

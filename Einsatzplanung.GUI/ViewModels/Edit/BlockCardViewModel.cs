@@ -35,11 +35,13 @@ public partial class BlockCardViewModel : CardViewModel, IRemovableCardViewModel
 		Config = block;
 		Count = Config.Count.ToString();
 		HasDate = Config.Topic.HasDate;
-		Console.WriteLine($"hasDate:{HasDate}");
-		if (HasDate)
-			DateText = $"{block.From:dd.MM.yyyy} - {block.To:dd.MM.yyyy}";
-		else
+		if (HasDate) {
+			var fromString = block.From.HasValue ? block.From.Value!.ToString("dd.MM.yyyy") : "";
+			var toString = block.From.HasValue ? block.From.Value!.ToString("dd.MM.yyyy") : "";
+			DateText = $"{fromString} - {toString}";
+		} else {
 			DateText = "";
+		}
 
 		Task.Run(async ()=>{
 			var topics = await topicService.GetDataAsync();
