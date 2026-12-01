@@ -43,7 +43,7 @@
                     TextAlignment="Center"
                     TextWrapping="Wrap"
                     Margin="30,0,30,0"
-                    FontSize="11"
+                    FontSize="14"
                     Foreground="#4CAF50" />
 
         <TextBlock Grid.Row="3"
@@ -52,7 +52,7 @@
                     TextAlignment="Center"
                     TextWrapping="Wrap"
                     Margin="30,0,30,0"
-                    FontSize="11"
+                    FontSize="14"
                     Foreground="#D44524" />
 
     </Grid>
