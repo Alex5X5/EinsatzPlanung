@@ -1,4 +1,7 @@
 ﻿namespace Einsatzplanung.GUI.ViewModels;
+
+using Avalonia.Media;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -30,6 +33,12 @@ public partial class SaveViewModel : ViewModelBase {
 
 	[ObservableProperty]
 	private string errorString = "";
+
+	private static readonly Color OkColor = Color.FromArgb(255, 76, 175, 80);	
+	private static readonly Color ErrorColor = Color.FromArgb(255, 244, 67, 54);
+
+	[ObservableProperty]
+	private Brush messageColor = new SolidColorBrush(OkColor);
 
 	public SaveViewModel() {
 	}
@@ -78,7 +87,10 @@ public partial class SaveViewModel : ViewModelBase {
 			await export.ExportPlanAsync(GetFileName(), plan);
 			watch.Stop();
 			Console.WriteLine($"Generating took {watch.ElapsedMilliseconds} ms");
+			MessageColor = new SolidColorBrush(OkColor);
+			ErrorString = "Alle außer Mathis sind toll!!";
 		} catch(Exception e) {
+			MessageColor = new SolidColorBrush(ErrorColor);
 			ErrorString = e.Message;
 		}
 	}

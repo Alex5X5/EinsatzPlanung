@@ -53,7 +53,7 @@
                     TextWrapping="Wrap"
                     Margin="30,0,30,0"
                     FontSize="14"
-                    Foreground="#D44524" />
+                    Foreground="{Binding MessageColor}" />
 
     </Grid>
 </UserControl>
