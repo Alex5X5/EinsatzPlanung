@@ -86,7 +86,7 @@ public sealed class PlanExportService : IPlanExportService {
 				// Week numbers header
 				colIndex = 6;
 				foreach (var weekStart in weeks) {
-					worksheet.Cell(DAY_COLUMN, colIndex).Value = GetIsoWeek(weekStart);
+					worksheet.Cell(DAY_COLUMN, colIndex).Value = DateTimeService.WeekOfYear(weekStart);
 					colIndex++;
 				}
 
@@ -167,7 +167,7 @@ public sealed class PlanExportService : IPlanExportService {
 		colIndex = 6;
 		foreach (var weekStart in weeks)
 		{
-			worksheet.Cell(4, colIndex).Value = GetIsoWeek(weekStart);
+			worksheet.Cell(4, colIndex).Value = DateTimeService.WeekOfYear(weekStart);
 			colIndex++;
 		}
 
@@ -249,17 +249,6 @@ public sealed class PlanExportService : IPlanExportService {
 		}
 
 		return true;
-	}
-
-	private static int GetIsoWeek(DateTime date)
-	{
-		DayOfWeek day = CultureInfo.InvariantCulture.Calendar.GetDayOfWeek(date);
-		if (day >= DayOfWeek.Monday && day <= DayOfWeek.Wednesday)
-		{
-			date = date.AddDays(3);
-		}
-
-		return CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(date, CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
 	}
 
 	private static string GetDayName(int dayIndex)
