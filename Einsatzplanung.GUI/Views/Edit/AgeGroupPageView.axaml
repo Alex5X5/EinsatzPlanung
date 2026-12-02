@@ -114,6 +114,7 @@
                                                                                  Foreground="{DynamicResource AppForegroundBrush}"
                                                                                  HorizontalAlignment="Stretch"
                                                                                  VerticalAlignment="Stretch"
+                                                                                 VerticalContentAlignment="Center"
                                                                                  ToolTip.Tip="Der Name des Themas"/>
 
                                                             <TextBox Grid.Column="2"
