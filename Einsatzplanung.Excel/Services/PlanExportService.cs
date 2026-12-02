@@ -10,6 +10,7 @@ using ClosedXML.Excel;
 
 using Einsatzplanung.Excel.Interfaces;
 using Einsatzplanung.Util.Services;
+using Einsatzplanung.Types.Models;
 using Einsatzplanung.Types.Models.Generation;
 using System.Threading.Tasks;
 
@@ -104,7 +105,7 @@ public sealed class PlanExportService : IPlanExportService {
 							// DateTime currentDate = weekStart.AddDays(day);
 							if (assignments.TryGetValue(weekStart, out var assignment)) {
 								if (assignment.IsHoliday[day]) {
-									worksheet.Cell(rowIndex, colIndex).Value = "U";
+									worksheet.Cell(rowIndex, colIndex).Value = "F";
 									worksheet.Cell(rowIndex, colIndex).Style.Font.Bold = true;
 									worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(Color.White);
 								} else {
@@ -116,7 +117,11 @@ public sealed class PlanExportService : IPlanExportService {
 									}
 								}
 							} else {
-								worksheet.Cell(rowIndex, colIndex).Value = "X";
+								if (IsVacationWeek(group, weekStart)) {
+									worksheet.Cell(rowIndex, colIndex).Value = "U";
+								} else {
+									worksheet.Cell(rowIndex, colIndex).Value = "X";
+								}
 							}
 							colIndex++;
 						}
@@ -233,6 +238,17 @@ public sealed class PlanExportService : IPlanExportService {
 		}
 
 		return weeks;
+	}
+
+	private static bool IsVacationWeek(Group group, DateTime weekStart) {
+		for (var day = 0; day < 5; day++) {
+			var date = DateOnly.FromDateTime(weekStart.AddDays(day));
+			if (!group.Holidays.Any(holiday => holiday.From <= date && holiday.To >= date)) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	private static int GetIsoWeek(DateTime date)
