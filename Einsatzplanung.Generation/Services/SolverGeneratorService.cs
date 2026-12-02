@@ -17,8 +17,8 @@ public class SolverGeneratorService : IGeneratorService {
 	
 	private const int MaxConcurrentGroupsPerTeacher = 2;
 
-	private const long PreferGroupTeacherWeight = 2;
-	private const long PreferSameTeacherWeight = 3;
+	private const long PreferGroupTeacherWeight = 1;
+	private const long PreferSameTeacherWeight = 1;
 
 	private IEntityService<Group> groupService;
 	private IEntityService<Teacher> teacherService;
@@ -311,7 +311,7 @@ public class SolverGeneratorService : IGeneratorService {
 					Model.AddImplication(x, teacherUsed);
 				}
 
-				preferenceTerms.Add(LinearExpr.Term(teacherUsed, -PreferSameTeacherWeight));
+				preferenceTerms.Add(LinearExpr.Term(teacherUsed, PreferSameTeacherWeight));
 			}
 		}
 	}
