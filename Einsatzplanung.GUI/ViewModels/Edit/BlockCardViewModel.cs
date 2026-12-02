@@ -37,7 +37,7 @@ public partial class BlockCardViewModel : CardViewModel, IRemovableCardViewModel
 		HasDate = Config.Topic.HasDate;
 		if (HasDate) {
 			var fromString = block.From.HasValue ? block.From.Value!.ToString("dd.MM.yyyy") : "";
-			var toString = block.From.HasValue ? block.From.Value!.ToString("dd.MM.yyyy") : "";
+			var toString = block.To.HasValue ? block.To.Value!.ToString("dd.MM.yyyy") : "";
 			DateText = $"{fromString} - {toString}";
 		} else {
 			DateText = "";
