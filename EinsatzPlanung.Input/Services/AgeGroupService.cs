@@ -56,11 +56,12 @@ public class AgeGroupService : EntitiyServiceBase<AgeGroup, AgeGroupConfig> {
 	}
 
 	private async Task<Block> MapBlockAsync(BlockConfig config) {
-		string topicName = config.Topic.Name;
 		return new Block {
 			Id = config.Id,
 			Topic = await topicService.MapConfigDataAsync(config.Topic),
-			Count = config.Count
+			Count = config.Count,
+			From = config.From,
+			To = config.To
 		};
 	}
 }
