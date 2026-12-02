@@ -134,7 +134,7 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 						List<BlockConfig> blocks = [];
 						foreach (var blockCard in groupCard.Topics) {
 
-							var topicOption = await topicService.TryGetByIdAsync(blockCard.Config.Topic.Id, token);
+							var topicOption = await topicService.TryGetByNameAsync(blockCard.Header);
 							if (topicOption.Success) {
 								var block = new BlockConfig() {
 									Id = blockCard.Config.Id,
