@@ -113,7 +113,7 @@
                                                                                  SelectedItem="{Binding Header, Mode=TwoWay}"
                                                                                  Foreground="{DynamicResource AppForegroundBrush}"
                                                                                  HorizontalAlignment="Stretch"
-                                                                                 VerticalContentAlignment="Stretch"
+                                                                                 VerticalAlignment="Stretch"
                                                                                  ToolTip.Tip="Der Name des Themas"/>
 
                                                             <TextBox Grid.Column="2"
