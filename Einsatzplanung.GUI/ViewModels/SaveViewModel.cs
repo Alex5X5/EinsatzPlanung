@@ -66,6 +66,7 @@ public partial class SaveViewModel : ViewModelBase {
 
 	[RelayCommand]
 	private async Task Export() {
+		ErrorString = "";
 		var generator = App.GetRequiredService<SolverGeneratorService>();
 		var export = App.GetRequiredService<IPlanExportService>();
 		var config = new GeneratorConfig() {

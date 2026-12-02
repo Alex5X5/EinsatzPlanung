@@ -26,7 +26,10 @@ public sealed class PlanExportService : IPlanExportService {
 	private const int GROUP_COLUMN = 2;
 	private const int TEACHER_COLUMN = 3;
 	private const int DAY_COLUMN = 4;
+	private const int WEEK_DATE_ROW = 4;
+	private const int WEEK_OFFSET_ROW = 4;
 	private const int WEEK_COLUMN = 5;
+	private const int DATA_START_COLUMN = 6;
 
 	private const double YEAR_COLUMN_WIDTH = 16.0;
 	private const double GROUP_COLUMN_WIDTH = 13.0;
@@ -62,6 +65,52 @@ public sealed class PlanExportService : IPlanExportService {
 		worksheet.Cell(HEADER_ROW, WEEK_COLUMN).Value = "KW";
 	}
 
+	private void SetWeekMarkers(IXLWorksheet worksheet, List<DateTime> weeks) {
+		int colIndex = DATA_START_COLUMN;
+		foreach (var weekStart in weeks) {
+			worksheet.Cell(WEEK_OFFSET_ROW, colIndex).Value = DateTimeService.WeekOfYear(weekStart);
+			var cell = worksheet.Cell(WEEK_DATE_ROW, colIndex);
+			cell.Value = weekStart.ToString("dd.MM.yyyy");
+			cell.Style.Alignment.SetTextRotation(90);
+			colIndex++;
+		}
+	}
+	
+	private static Color GetForeGroundColorFromBlockColor(Color color) {
+		double average = ((double)color.R) * 0.9 + ((double)color.G) * 1.2 + ((double)color.B) * 0.9;
+
+		average /= 3;
+
+		if (average > FOREGROUND_THRESHOLD) {
+			return Color.FromArgb(255, 0, 0, 0);
+		} else {
+			return Color.FromArgb(255, 255, 255, 255);
+		}
+	}
+
+	private static List<DateTime> GetWeeksInRange(DateTime startDate, DateTime endDate) {
+		var weeks = new List<DateTime>();
+		DateTime currentWeek = DateTimeService.FloorWeek(startDate);
+
+		while (currentWeek <= endDate) {
+			weeks.Add(currentWeek);
+			currentWeek = currentWeek.AddDays(7);
+		}
+
+		return weeks;
+	}
+
+	private static string GetDayName(int dayIndex) {
+		return dayIndex switch {
+			0 => "Mo",
+			1 => "Di",
+			2 => "Mi",
+			3 => "Do",
+			4 => "Fr",
+			_ => ""
+		};
+	}
+
 	public async Task ExportPlanAsync(string filePath, Plan plan) {
 		await Task.Run(
 			() => {
@@ -69,26 +118,11 @@ public sealed class PlanExportService : IPlanExportService {
 				XLWorkbook workbook = new();
 				var worksheet = workbook.Worksheets.Add($"{_yearStartDate.Year}_{_yearStartDate.Year + 1}");
 
-				SetHeader(worksheet);
-
 				// Calculate all weeks in range
 				var weeks = GetWeeksInRange(_yearStartDate, _yearEndDate);
 
-				// Week dates header
-				int colIndex = 6; // Column F
-				foreach (var weekStart in weeks) {
-					var cell = worksheet.Cell(3, colIndex);
-					cell.Value = weekStart.ToString("dd.MM.yyyy");
-					cell.Style.Alignment.SetTextRotation(90);
-					colIndex++;
-				}
-
-				// Week numbers header
-				colIndex = 6;
-				foreach (var weekStart in weeks) {
-					worksheet.Cell(DAY_COLUMN, colIndex).Value = DateTimeService.WeekOfYear(weekStart);
-					colIndex++;
-				}
+				SetHeader(worksheet);
+				SetWeekMarkers(worksheet, weeks);
 
 				// Data rows
 				int rowIndex = 5;
@@ -100,28 +134,30 @@ public sealed class PlanExportService : IPlanExportService {
 						worksheet.Cell(rowIndex, TEACHER_COLUMN).Value = day == 0 ? group.Teacher.Abbreviation : "";
 						worksheet.Cell(rowIndex, DAY_COLUMN).Value = GetDayName(day);
 
-						colIndex = 6;
+						int colIndex = 6;
 						foreach (var weekStart in weeks) {
-							// DateTime currentDate = weekStart.AddDays(day);
-							if (assignments.TryGetValue(weekStart, out var assignment)) {
-								if (assignment.IsHoliday[day]) {
-									worksheet.Cell(rowIndex, colIndex).Value = "F";
-									worksheet.Cell(rowIndex, colIndex).Style.Font.Bold = true;
-									worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(Color.White);
-								} else {
-									worksheet.Cell(rowIndex, colIndex).Value = assignment.Trainer;
-									if (ColorTranslator.FromHtml(assignment.BlockColor) is var color && color != Color.Empty) {
-										Color foregroundColor = GetForeGroundColorFromBlockColor(color);
-										worksheet.Cell(rowIndex, colIndex).Style.Font.FontColor = XLColor.FromColor(foregroundColor);
-										worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(color);
-									}
+							var daykinds = plan.DayKinds[group][weekStart];
+							
+							if (daykinds[day] != DayKind.Normal)
+								worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(Color.White);
+							
+							if (daykinds[day] == DayKind.Vacation) {
+								worksheet.Cell(rowIndex, colIndex).Value = "U";
+								worksheet.Cell(rowIndex, colIndex).Style.Font.Bold = true;
+							} else if (daykinds[day] == DayKind.PublicHoliday) {
+								worksheet.Cell(rowIndex, colIndex).Value = "F";
+								worksheet.Cell(rowIndex, colIndex).Style.Font.Bold = true;
+							} else if (daykinds[day] == DayKind.School) {
+								worksheet.Cell(rowIndex, colIndex).Value = "X";
+							} else if (assignments.TryGetValue(weekStart, out var assignment)) {
+								worksheet.Cell(rowIndex, colIndex).Value = assignment.Trainer;
+								if (ColorTranslator.FromHtml(assignment.BlockColor) is var color && color != Color.Empty) {
+									Color foregroundColor = GetForeGroundColorFromBlockColor(color);
+									worksheet.Cell(rowIndex, colIndex).Style.Font.FontColor = XLColor.FromColor(foregroundColor);
+									worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(color);
 								}
 							} else {
-								if (IsVacationWeek(group, weekStart)) {
-									worksheet.Cell(rowIndex, colIndex).Value = "U";
-								} else {
-									worksheet.Cell(rowIndex, colIndex).Value = "X";
-								}
+								worksheet.Cell(rowIndex, colIndex).Value = "";
 							}
 							colIndex++;
 						}
@@ -215,52 +251,4 @@ public sealed class PlanExportService : IPlanExportService {
 		workbook.SaveAs(filePath);
 	}
 
-	private static Color GetForeGroundColorFromBlockColor(Color color) {
-		double average = ((double)color.R)*0.9 + ((double)color.G) * 1.2 + ((double)color.B) * 0.9;
-		
-		average /= 3;
-		
-		if (average > FOREGROUND_THRESHOLD) {
-			return Color.FromArgb(255,0,0,0);
-		} else {
-			return Color.FromArgb(255,255,255,255);
-		}
-	}
-
-	private static List<DateTime> GetWeeksInRange(DateTime startDate, DateTime endDate) {
-		var weeks = new List<DateTime>();
-		DateTime currentWeek = DateTimeService.FloorWeek(startDate);
-
-		while (currentWeek <= endDate)
-		{
-			weeks.Add(currentWeek);
-			currentWeek = currentWeek.AddDays(7);
-		}
-
-		return weeks;
-	}
-
-	private static bool IsVacationWeek(Group group, DateTime weekStart) {
-		for (var day = 0; day < 5; day++) {
-			var date = DateOnly.FromDateTime(weekStart.AddDays(day));
-			if (!group.Holidays.Any(holiday => holiday.From <= date && holiday.To >= date)) {
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	private static string GetDayName(int dayIndex)
-	{
-		return dayIndex switch
-		{
-			0 => "Mo",
-			1 => "Di",
-			2 => "Mi",
-			3 => "Do",
-			4 => "Fr",
-			_ => ""
-		};
-	}
 }

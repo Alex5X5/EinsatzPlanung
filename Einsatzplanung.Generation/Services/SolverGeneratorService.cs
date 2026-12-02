@@ -358,14 +358,33 @@ public class SolverGeneratorService : IGeneratorService {
 
 	#region plan creation
 
-	private Plan CreatePlan(GeneratorConfig config, CpSolver solver) {
+	private Plan SolveModel(GeneratorConfig config, CpSolver solver) {
 		var plan = new Plan();
+
+		plan.DayKinds = Groups.ToDictionary(
+			group => group,
+			group => weekStarts.ToDictionary(
+				week => week,
+				week => Enumerable
+					.Range(0, 5)
+					.Select(x => {
+						var day = week.AddDays(x);
+						if (IsSchoolWeek(group, week))
+							return DayKind.School;
+						if (IsVacationWeek(group, week))
+							return DayKind.Vacation;
+						if (IsVacationDay(group, day))
+							return DayKind.PublicHoliday;
+						return DayKind.Normal;
+					})
+					.ToArray()));
+
 		for (var slotIndex = 0; slotIndex < Slots.Count; slotIndex++) {
 			var slot = Slots[slotIndex];
 
 			if (!ShouldExport(config, slot.Group))
 				continue;
-
+			
 			for (var teacherIndex = 0; teacherIndex < Teachers.Count; teacherIndex++) {
 				if (DoesTeachBySlotAndTeacher.ContainsKey((slotIndex, teacherIndex)) && solver.Value(DoesTeachBySlotAndTeacher[(slotIndex, teacherIndex)]) == 1) {
 					if (!plan.Assignments.TryGetValue(slot.Group, out var groupAssignments)) {
@@ -376,11 +395,7 @@ public class SolverGeneratorService : IGeneratorService {
 					groupAssignments[slot.Week] = new Assignment {
 						Trainer = Teachers[teacherIndex].Abbreviation,
 						BlockName = slot.Block.Topic.Name,
-						BlockColor = slot.Block.Topic.Color,
-						IsHoliday = Enumerable
-							.Range(0, 5)
-							.Select(x => IsVacationDay(slot.Group, slot.Week.AddDays(x)))
-							.ToArray()
+						BlockColor = slot.Block.Topic.Color
 					};
 
 					break;
@@ -419,7 +434,7 @@ public class SolverGeneratorService : IGeneratorService {
 			throw new InvalidOperationException("There is no plan that satisfies all constraints.");
 		}
 
-		return CreatePlan(config, solver);
+		return SolveModel(config, solver);
 	}
 
 	#endregion

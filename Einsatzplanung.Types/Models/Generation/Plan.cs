@@ -7,4 +7,6 @@ public sealed class Plan {
 
 	public Dictionary<Group, Dictionary<DateTime, Assignment>> Assignments = [];
 
+	public Dictionary<Group, Dictionary<DateTime, DayKind[]>> DayKinds = [];
+
 }
