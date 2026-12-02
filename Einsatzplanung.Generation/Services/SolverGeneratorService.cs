@@ -63,10 +63,20 @@ public class SolverGeneratorService : IGeneratorService {
 				period.To >= DateOnly.FromDateTime(weekStart));
 	}
 
+	private static bool IsImmovable(Block block) {
+		return block.Topic.HasDate && block.From is not null && block.To is not null;
+	}
+
 	private static bool ShouldExport(GeneratorConfig config, Group group) {
 		return config.GroupsToExport != null
 			&& config.GroupsToExport.TryGetValue(group.Id, out var export)
 			&& export;
+	}
+
+	private IEnumerable<DateTime> GetValidWeeks(Group group) {
+		return weekStarts
+			.Where(week => !IsSchoolWeek(group, week) && !IsVacationWeek(group, week))
+			.OrderBy(week => week);
 	}
 
 	#endregion
@@ -77,24 +87,50 @@ public class SolverGeneratorService : IGeneratorService {
 		var slots = new List<Slot>();
 
 		foreach (var group in Groups) {
-			var validWeeks = weekStarts
-				.Where(week => !IsSchoolWeek(group, week) && !IsVacationWeek(group, week))
-				.OrderBy(week => week)
+			var validWeeks = GetValidWeeks(group);
+
+			var fixedWeeks = new HashSet<DateTime>();
+
+			foreach (var block in group.Blocks.Where(b => IsImmovable(b) && b.Count > 0)) {
+				var from = block.From!.Value.Date;
+				var to = block.To!.Value.Date;
+
+				var blockWeeks = validWeeks
+					.Where(week => week.Date >= from && week.Date <= to)
+					.ToList();
+
+				foreach (var week in blockWeeks) {
+					if (!fixedWeeks.Add(week)) {
+						throw new InvalidOperationException(
+							$"Fixed blocks of group '{group.Name}' overlap in week {week:yyyy-MM-dd}.");
+					}
+
+					slots.Add(new Slot {
+						Group = group,
+						Block = block,
+						Week = week
+					});
+				}
+			}
+
+			var remainingWeeks = validWeeks
+				.Where(week => !fixedWeeks.Contains(week))
 				.ToList();
+
 			var blocksByLevel = group.Blocks
+				.Where(block => !IsImmovable(block))
 				.GroupBy(block => block.Topic.Level)
 				.OrderBy(g => g.Key);
-			
+
 			var weekOffset = 0;
 
 			foreach (var blocks in blocksByLevel) {
-
 				var totalWeeksInLevel = blocks.Sum(block => block.Count);
 
-				if (weekOffset + totalWeeksInLevel > validWeeks.Count)
-					throw new InvalidOperationException($"Not enough remaining weeks in year, to schedule weeks with topic {blocks.Key} for group '{group.Name}'.");
+				if (weekOffset + totalWeeksInLevel > remainingWeeks.Count)
+					throw new InvalidOperationException($"Not enough remaining school weeks for level {blocks.Key} for group '{group.Name}'.");
 
-				var levelWeeks = validWeeks.Skip(weekOffset).Take(totalWeeksInLevel).ToList();
+				var levelWeeks = remainingWeeks.Skip(weekOffset).Take(totalWeeksInLevel).ToList();
 				weekOffset += totalWeeksInLevel;
 
 				foreach (var block in blocks) {
@@ -166,6 +202,8 @@ public class SolverGeneratorService : IGeneratorService {
 			.GroupBy(p => (p.slot.Group, p.slot.Block));
 
 		foreach (var slotsWithGroupAndBlock in slotsByGroupBlock) {
+			if (IsImmovable(slotsWithGroupAndBlock.Key.Block))
+				continue;
 			var vars = slotsWithGroupAndBlock
 				.SelectMany(indexedSlot => Enumerable
 					.Range(0, Teachers.Count)
@@ -378,7 +416,7 @@ public class SolverGeneratorService : IGeneratorService {
 		var status = solver.Solve(Model);
 
 		if (status != CpSolverStatus.Optimal && status != CpSolverStatus.Feasible) {
-			throw new InvalidOperationException("No trainer assignment satisfies all constraints.");
+			throw new InvalidOperationException("There is no plan that satisfies all constraints.");
 		}
 
 		return CreatePlan(config, solver);
