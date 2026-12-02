@@ -20,6 +20,7 @@ public class SolverGeneratorService : IGeneratorService {
 	private const long PreferGroupTeacherWeight = 1;
 	private const long PreferSameTeacherWeight = 1;
 
+	private IEntityService<AgeGroup> ageGroupService;
 	private IEntityService<Group> groupService;
 	private IEntityService<Teacher> teacherService;
 
@@ -36,7 +37,8 @@ public class SolverGeneratorService : IGeneratorService {
 
 	private CpModel Model;
 
-	public SolverGeneratorService(IEntityService<Group> groupService, IEntityService<Teacher> teacherService, GeneralConfigService configService) {
+	public SolverGeneratorService(IEntityService<AgeGroup> ageGroupService, IEntityService<Group> groupService, IEntityService<Teacher> teacherService, GeneralConfigService configService) {
+		this.ageGroupService = ageGroupService;
 		this.groupService = groupService;
 		this.teacherService = teacherService;
 		weekStarts = DateTimeService.GetWeekStartsInIntervall(configService.YearStartDate, configService.YearEndDate);
@@ -361,24 +363,6 @@ public class SolverGeneratorService : IGeneratorService {
 	private Plan SolveModel(GeneratorConfig config, CpSolver solver) {
 		var plan = new Plan();
 
-		plan.DayKinds = Groups.ToDictionary(
-			group => group,
-			group => weekStarts.ToDictionary(
-				week => week,
-				week => Enumerable
-					.Range(0, 5)
-					.Select(x => {
-						var day = week.AddDays(x);
-						if (IsSchoolWeek(group, week))
-							return DayKind.School;
-						if (IsVacationWeek(group, week))
-							return DayKind.Vacation;
-						if (IsVacationDay(group, day))
-							return DayKind.PublicHoliday;
-						return DayKind.Normal;
-					})
-					.ToArray()));
-
 		for (var slotIndex = 0; slotIndex < Slots.Count; slotIndex++) {
 			var slot = Slots[slotIndex];
 
@@ -403,6 +387,40 @@ public class SolverGeneratorService : IGeneratorService {
 			}
 		}
 		return plan;
+	}
+
+	private Dictionary<Group, Dictionary<DateTime, DayKind[]>> GetDayKinds() {
+		return Groups.ToDictionary(
+			group => group,
+			group => weekStarts.ToDictionary(
+				week => week,
+				week => Enumerable
+					.Range(0, 5)
+					.Select(x => {
+						var day = week.AddDays(x);
+						if (IsSchoolWeek(group, week))
+							return DayKind.School;
+						if (IsVacationWeek(group, week))
+							return DayKind.Vacation;
+						if (IsVacationDay(group, day))
+							return DayKind.PublicHoliday;
+						return DayKind.Normal;
+					})
+					.ToArray()));
+	}
+	
+	private Dictionary<Group, string> GetAgeGroupNames(List<AgeGroup> ageGroups) {
+		return Groups
+			.ToDictionary(
+				group => group,
+				group => 
+					ageGroups.FirstOrDefault(
+						x =>
+							x.Groups
+								.Select(x => x.Id)
+								.Contains(group.Id))?
+								.Name ?? "");
+
 	}
 
 	public async Task<Plan> GeneratePlanAsync(GeneratorConfig config) {
@@ -434,7 +452,11 @@ public class SolverGeneratorService : IGeneratorService {
 			throw new InvalidOperationException("There is no plan that satisfies all constraints.");
 		}
 
-		return SolveModel(config, solver);
+		var plan = SolveModel(config, solver);
+		plan.DayKinds = GetDayKinds();
+		var ageGroups = await ageGroupService.GetEntitiesAsync();
+		plan.AgeGroupNames = GetAgeGroupNames(ageGroups);
+		return plan;
 	}
 
 	#endregion

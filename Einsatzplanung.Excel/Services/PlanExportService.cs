@@ -129,36 +129,41 @@ public sealed class PlanExportService : IPlanExportService {
 				foreach (var (group, assignments) in plan.Assignments) {
 					// 5 rows per group (Mo-Fr)
 					for (int day = 0; day < 5; day++) {
-						worksheet.Cell(rowIndex, YEAR_COLUMN).Value = day == 0 ? "1. Lj." : "";
+						if(plan.AgeGroupNames.TryGetValue(group, out var name))
+							worksheet.Cell(rowIndex, YEAR_COLUMN).Value = day == 0 ? name : "";
 						worksheet.Cell(rowIndex, GROUP_COLUMN).Value = day == 0 ? group.Name : "";
 						worksheet.Cell(rowIndex, TEACHER_COLUMN).Value = day == 0 ? group.Teacher.Abbreviation : "";
 						worksheet.Cell(rowIndex, DAY_COLUMN).Value = GetDayName(day);
-
+						var border = worksheet.Cell(rowIndex, DAY_COLUMN).Style.Border;
+						
 						int colIndex = 6;
 						foreach (var weekStart in weeks) {
 							var daykinds = plan.DayKinds[group][weekStart];
-							
+							var cell = worksheet.Cell(rowIndex, colIndex);
+							cell.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+							cell.Style.Border.OutsideBorderColor = XLColor.Black;
+
 							if (daykinds[day] != DayKind.Normal)
-								worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(Color.White);
-							
+								cell.Style.Fill.BackgroundColor = XLColor.FromColor(Color.White);
 							if (daykinds[day] == DayKind.Vacation) {
-								worksheet.Cell(rowIndex, colIndex).Value = "U";
-								worksheet.Cell(rowIndex, colIndex).Style.Font.Bold = true;
+								cell.Value = "U";
+								cell.Style.Font.Bold = true;
 							} else if (daykinds[day] == DayKind.PublicHoliday) {
-								worksheet.Cell(rowIndex, colIndex).Value = "F";
-								worksheet.Cell(rowIndex, colIndex).Style.Font.Bold = true;
+								cell.Value = "F";
+								cell.Style.Font.Bold = true;
 							} else if (daykinds[day] == DayKind.School) {
-								worksheet.Cell(rowIndex, colIndex).Value = "X";
+								cell.Value = "X";
 							} else if (assignments.TryGetValue(weekStart, out var assignment)) {
-								worksheet.Cell(rowIndex, colIndex).Value = assignment.Trainer;
+								cell.Value = assignment.Trainer;
 								if (ColorTranslator.FromHtml(assignment.BlockColor) is var color && color != Color.Empty) {
 									Color foregroundColor = GetForeGroundColorFromBlockColor(color);
-									worksheet.Cell(rowIndex, colIndex).Style.Font.FontColor = XLColor.FromColor(foregroundColor);
-									worksheet.Cell(rowIndex, colIndex).Style.Fill.BackgroundColor = XLColor.FromColor(color);
+									cell.Style.Font.FontColor = XLColor.FromColor(foregroundColor);
+									cell.Style.Fill.BackgroundColor = XLColor.FromColor(color);
 								}
 							} else {
-								worksheet.Cell(rowIndex, colIndex).Value = "";
+								cell.Value = "";
 							}
+
 							colIndex++;
 						}
 

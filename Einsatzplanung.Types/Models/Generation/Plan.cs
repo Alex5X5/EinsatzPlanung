@@ -9,4 +9,5 @@ public sealed class Plan {
 
 	public Dictionary<Group, Dictionary<DateTime, DayKind[]>> DayKinds = [];
 
+	public Dictionary<Group, string> AgeGroupNames = [];
 }
