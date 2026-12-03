@@ -29,7 +29,10 @@ public sealed class PlanExportService : IPlanExportService {
 	private const int WEEK_DATE_ROW = 4;
 	private const int WEEK_OFFSET_ROW = 4;
 	private const int WEEK_COLUMN = 5;
+	private const int DATA_START_ROW = 6;
 	private const int DATA_START_COLUMN = 6;
+
+	private const double DAY_ROW_HEIGHT = 60.0;
 
 	private const double YEAR_COLUMN_WIDTH = 16.0;
 	private const double GROUP_COLUMN_WIDTH = 13.0;
@@ -125,7 +128,7 @@ public sealed class PlanExportService : IPlanExportService {
 				SetWeekMarkers(worksheet, weeks);
 
 				// Data rows
-				int rowIndex = 5;
+				int rowIndex = DATA_START_ROW;
 				foreach (var (group, assignments) in plan.Assignments) {
 					// 5 rows per group (Mo-Fr)
 					for (int day = 0; day < 5; day++) {
@@ -136,11 +139,11 @@ public sealed class PlanExportService : IPlanExportService {
 						worksheet.Cell(rowIndex, DAY_COLUMN).Value = GetDayName(day);
 						var border = worksheet.Cell(rowIndex, DAY_COLUMN).Style.Border;
 						
-						int colIndex = 6;
+						int colIndex = DATA_START_COLUMN;
 						foreach (var weekStart in weeks) {
 							var daykinds = plan.DayKinds[group][weekStart];
 							var cell = worksheet.Cell(rowIndex, colIndex);
-							cell.Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+							cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
 							cell.Style.Border.OutsideBorderColor = XLColor.Black;
 
 							if (daykinds[day] != DayKind.Normal)
@@ -169,6 +172,11 @@ public sealed class PlanExportService : IPlanExportService {
 
 						rowIndex++;
 					}
+				}
+				for (int group = 0; group < plan.AgeGroupNames.Keys.Count; group++) {
+					int row = DATA_START_ROW + group * 5;
+					worksheet.Range(row, 1, row + 4, DATA_START_COLUMN - 1).Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+					worksheet.Range(row, DATA_START_COLUMN, row + 4, DATA_START_COLUMN + weeks.Count - 1).Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
 				}
 
 				worksheet.Columns().AdjustToContents();
