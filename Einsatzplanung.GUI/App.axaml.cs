@@ -122,6 +122,7 @@ public partial class App : Application {
 		collection.AddTransient<ImportViewModel>();
 		collection.AddSingleton<EditViewModel>();
 		collection.AddTransient<SaveViewModel>();
+		collection.AddTransient<SettingsViewModel>();
 	}
 
 

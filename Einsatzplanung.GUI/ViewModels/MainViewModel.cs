@@ -17,7 +17,10 @@ public partial class MainViewModel : ViewModelBase {
 
 	[ObservableProperty]
 	private ViewModelBase currentPage;
-	
+
+	[ObservableProperty]
+	private bool isSettingsOpen;
+
 	// Check if the current page is the import/edit/save page
 	public bool IsImportPageActive => CurrentPage is ImportViewModel;
 	public bool IsEditPageActive => CurrentPage is EditViewModel;
@@ -46,6 +49,16 @@ public partial class MainViewModel : ViewModelBase {
 			?.MakeGenericMethod(type);
 
 		method?.Invoke(this, null);
+	}
+
+	[RelayCommand]
+	private void OpenSettings() {
+		IsSettingsOpen = true;
+	}
+
+	[RelayCommand]
+	private void CloseSettings() {
+		IsSettingsOpen = false;
 	}
         
 }
