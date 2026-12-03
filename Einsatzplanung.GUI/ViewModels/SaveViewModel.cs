@@ -82,16 +82,17 @@ public partial class SaveViewModel : ViewModelBase {
 			GroupsToExport = ClassesNamesForSave.Select(card => new KeyValuePair<Guid, bool>(card.Config.Id, card.IsSelected)).ToDictionary()
 		};
 		try {
+			MessageColor = new SolidColorBrush(OkColor);
+			ErrorString = "Wird Exportiert";
 			var watch = Stopwatch.StartNew();
 			var plan = await generator.GeneratePlanAsync(config);
 			await export.ExportPlanAsync(GetFileName(), plan);
 			watch.Stop();
 			Console.WriteLine($"Generating took {watch.ElapsedMilliseconds} ms");
-			MessageColor = new SolidColorBrush(OkColor);
-			ErrorString = "Alle außer Mathis sind toll!!";
+			ErrorString = "Erfolgreich Exportiert";
 		} catch(Exception e) {
 			MessageColor = new SolidColorBrush(ErrorColor);
-			ErrorString = e.Message;
+			ErrorString = e.Message + "\nAlles nur wegen Mathis!!!";
 		}
 	}
 
