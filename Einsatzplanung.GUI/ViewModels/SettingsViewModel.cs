@@ -1,4 +1,10 @@
 namespace Einsatzplanung.GUI.ViewModels;
 
-public class SettingsViewModel : ViewModelBase {
+using CommunityToolkit.Mvvm.ComponentModel;
+
+using System;
+
+public partial class SettingsViewModel : ViewModelBase {
+	[ObservableProperty]
+	private bool toggleButton = true;
 }
