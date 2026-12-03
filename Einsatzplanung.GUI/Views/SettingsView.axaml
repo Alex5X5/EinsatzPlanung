@@ -7,5 +7,14 @@
              x:Class="Einsatzplanung.GUI.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
-    <Grid/>
+    <StackPanel Orientation="Horizontal"
+                VerticalAlignment="Top"
+                Spacing="12">
+        <TextBlock Text="Alex ..."
+                   VerticalAlignment="Center"/>
+        <ToggleSwitch IsChecked="{Binding ToggleButton}"
+                      OffContent="... nerft"
+                      OnContent="... sitzt"
+                      VerticalAlignment="Center"/>
+    </StackPanel>
 </UserControl>
