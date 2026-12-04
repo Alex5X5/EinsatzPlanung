@@ -3,6 +3,7 @@ namespace Einsatzplanung.GUI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -24,13 +25,16 @@ public partial class GroupItemsControl : TemplatedControl {
     [BasicStyledProperty]
     private IEnumerable<IEnumerable<object>>? itemsSource = null;
 
+	[BasicStyledProperty]
+	private IDataTemplate? itemTemplate = null;
+
 	private Point dragStart;
 	private Point grabOffset;
 	private IPointer? dragPointer;
 	private TopicCardViewModel? draggedCard;
     private Control? draggedControl;
 
-	private EditCardsControl? CardsControl;
+	private ItemsControl? CardsControl;
 	private OverlayLayer? overlay;
 	private Border? dragVisual;
 	private Border? dropIndicator;
@@ -54,7 +58,7 @@ public partial class GroupItemsControl : TemplatedControl {
 			CardsControl.PointerReleased -= OnTopicDragReleased;
 		}
 
-		CardsControl = e.NameScope.Find<EditCardsControl>("CardsControl");
+		CardsControl = e.NameScope.Find<ItemsControl>("CardsControl");
 		if (CardsControl is null)
 			return;
 
@@ -64,12 +68,12 @@ public partial class GroupItemsControl : TemplatedControl {
 	}
 
 	private void OnTopicDragPressed(object? sender, PointerPressedEventArgs e) {
-		if (e.Source is not Control handle || handle.DataContext is not TopicCardViewModel card)
+		if (e.Source is not Control handle )
 			return;
 
 		Control? container = null;
 		for (Control? current = handle; current is not null; current = current.GetVisualParent() as Control) {
-			if (ItemsControl.ItemsControlFromItemContainer(current) is EditCardsControl inner && !ReferenceEquals(inner, CardsControl)) {
+			if (ItemsControl.ItemsControlFromItemContainer(current) is ItemsControl inner && !ReferenceEquals(inner, CardsControl)) {
 				container = current;
 				break;
 			}
@@ -79,7 +83,7 @@ public partial class GroupItemsControl : TemplatedControl {
 			return;
 
 		dragPointer = e.Pointer;
-		draggedCard = card;
+		//draggedCard = card;
 		draggedControl = container;
 		dragStart = e.GetPosition(this);
 		isDragging = false;
