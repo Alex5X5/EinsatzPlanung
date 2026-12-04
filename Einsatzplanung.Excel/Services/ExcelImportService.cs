@@ -66,7 +66,7 @@ public class ExcelImportService : IExcelImportService {
 				}
 				
 				rowCells.Add(new Models.TableCell() {
-					Value = cell.Value.ToString(),
+					Value = cell.DataType == XLDataType.DateTime ? cell.GetDateTime().ToString("dd.MM.yyyy") : cell.Value.ToString(),
 					BackgroundColor = new Avalonia.Media.Color(background.A, background.R, background.G, background.B)
 				});
 			}
