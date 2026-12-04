@@ -9,14 +9,16 @@
 
     <Grid RowDefinitions="Auto,*"
           Margin="24">
-        <Grid ColumnDefinitions="Auto,*">
-            <Button Content="Zurück"
-                    Command="{Binding GoBackCommand}"/>
+        <Grid>
             <TextBlock Grid.Column="1"
                        Text="Einstellungen"
                        FontSize="24"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"/>
+            <Button Content="Zurück"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Command="{Binding GoBackCommand}"/>
         </Grid>
         <StackPanel Grid.Row="1"
                     Orientation="Horizontal"
@@ -26,8 +28,8 @@
             <TextBlock Text="Alex ..."
                        VerticalAlignment="Center"/>
             <ToggleSwitch IsChecked="{Binding ToggleButton}"
-                          OffContent="... nerft"
-                          OnContent="... sitzt"
+                          OnContent="... nerft"
+                          OffContent="... liebt 67"
                           VerticalAlignment="Center"/>
         </StackPanel>
     </Grid>
