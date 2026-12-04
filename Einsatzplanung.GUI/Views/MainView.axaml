@@ -31,44 +31,73 @@
 				  Width="1000"
 				  Height="800">
 
-				<StackPanel Grid.Row="0"
-							Orientation="Horizontal"
-							HorizontalAlignment="Center"
-							Margin="0,20,0,5"
-							IsVisible="{Binding !IsSettingsPageActive}">
+				<Grid Grid.Row="0"
+					  ColumnDefinitions="*,Auto,*"
+					  Margin="0,20,0,5">
+					<StackPanel Grid.Column="1"
+								Orientation="Horizontal"
+								HorizontalAlignment="Center"
+								IsVisible="{Binding !IsSettingsPageActive}">
 
-					<Button Classes="nav-bar-button"
-							Command="{Binding NavBarClickCommand}"
-							CommandParameter="{x:Type vm:ImportViewModel}">
-						<Image Classes.glow="{Binding IsImportPageActive}"
-							   Source="{DynamicResource SvgImportIco}"
-							   Width="48"
-							   Height="48"/>
-					</Button>
+						<Button Classes="nav-bar-button"
+								Command="{Binding NavBarClickCommand}"
+								CommandParameter="{x:Type vm:ImportViewModel}">
+							<Image Classes.glow="{Binding IsImportPageActive}"
+								   Source="{DynamicResource SvgImportIco}"
+								   Width="48"
+								   Height="48"/>
+						</Button>
 			
-					<Separator Height="1.5" Width="100" Background="{DynamicResource SeparatorColor}"/>
+						<Separator Height="1.5" Width="100" Background="{DynamicResource SeparatorColor}"/>
 			
-					<Button Classes="nav-bar-button"
-							Command="{Binding NavBarClickCommand}"
-							CommandParameter="{x:Type vm:EditViewModel}">
-						<Image Classes.glow="{Binding IsEditPageActive}"
-							   Source="{DynamicResource SvgEditIco}"
-							   Width="48"
-							   Height="48"/>
-					</Button>
+						<Button Classes="nav-bar-button"
+								Command="{Binding NavBarClickCommand}"
+								CommandParameter="{x:Type vm:EditViewModel}">
+							<Image Classes.glow="{Binding IsEditPageActive}"
+								   Source="{DynamicResource SvgEditIco}"
+								   Width="48"
+								   Height="48"/>
+						</Button>
 			
-					<Separator Height="1.5" Width="100" Background="{DynamicResource SeparatorColor}"/>
+						<Separator Height="1.5" Width="100" Background="{DynamicResource SeparatorColor}"/>
 			
-					<Button Classes="nav-bar-button"
-							Command="{Binding NavBarClickCommand}"
-							CommandParameter="{x:Type vm:SaveViewModel}">
-						<Image Classes.glow="{Binding IsSavePageActive}"
-							   Source="{DynamicResource SvgSaveIco}"
-							   Width="48"
-							   Height="48"/>
-					</Button>
+						<Button Classes="nav-bar-button"
+								Command="{Binding NavBarClickCommand}"
+								CommandParameter="{x:Type vm:SaveViewModel}">
+							<Image Classes.glow="{Binding IsSavePageActive}"
+								   Source="{DynamicResource SvgSaveIco}"
+								   Width="48"
+								   Height="48"/>
+						</Button>
 
-				</StackPanel>
+					</StackPanel>
+
+					<Button Grid.Column="2"
+							HorizontalAlignment="Right"
+							VerticalAlignment="Center"
+							Margin="0,0,20,0"
+							IsVisible="{Binding !IsSettingsPageActive}"
+							Width="48"
+							Height="48"
+							Background="Transparent"
+							BorderThickness="0"
+							Padding="0"
+							Command="{Binding OpenSettingsCommand}"
+							ToolTip.Tip="Einstellungen">
+						<Button.Styles>
+							<Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+								<Setter Property="Background" Value="Transparent"/>
+							</Style>
+							<Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+								<Setter Property="Background" Value="Transparent"/>
+							</Style>
+						</Button.Styles>
+						<TextBlock Text="⚙"
+								   FontSize="40"
+								   HorizontalAlignment="Center"
+								   VerticalAlignment="Center"/>
+					</Button>
+				</Grid>
 	
 				<TransitioningContentControl Grid.Row="1" Content="{Binding CurrentPage}">
 					<TransitioningContentControl.PageTransition>
@@ -79,23 +108,6 @@
 
 			</Grid>
 		</Viewbox>
-
-		<Button HorizontalAlignment="Right"
-				VerticalAlignment="Top"
-				Margin="0,8,12,0"
-				IsVisible="{Binding !IsSettingsPageActive}"
-				Width="48"
-				Height="48"
-				Background="Transparent"
-				BorderThickness="0"
-				Padding="0"
-				Command="{Binding OpenSettingsCommand}"
-				ToolTip.Tip="Einstellungen">
-			<TextBlock Text="⚙"
-					   FontSize="30"
-					   HorizontalAlignment="Center"
-					   VerticalAlignment="Center"/>
-		</Button>
 
 	</Grid>
 </UserControl>
