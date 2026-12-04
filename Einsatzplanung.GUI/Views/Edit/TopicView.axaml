@@ -2,59 +2,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:viewmodels="using:Einsatzplanung.GUI.ViewModels"
              xmlns:vm="using:Einsatzplanung.GUI.ViewModels.Edit"
              xmlns:ct="using:Einsatzplanung.GUI.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Einsatzplanung.GUI.Views.Edit.TopicView"
              x:DataType="vm:TopicViewModel"
              Name="Root">
-
-             <!--
-    <ct:EditCardsControl ItemsSource="{Binding Cards}">
-        
-        <ct:EditCardsControl.ItemTemplate>
-            
-            <DataTemplate x:DataType="vm:TopicCardViewModel">
-
-                <ct:ExtendingCard AllowExtend="False"
-                                  ShowAddButton="False"
-                                  Index="{Binding Index}"
-                                  ActiveCardIndex="{Binding #Root.DataContext.ActiveCardIndex}"
-                                  RemoveButtonCommand="{Binding RemoveCommand}"
-                                  RemoveButtonCommandParameter="{Binding}">
-
-                    <ct:ExtendingCard.HeaderContent>
-
-                        <Grid RowDefinitions="*"
-                              ColumnDefinitions="16*, *, 3*"
-                              HorizontalAlignment="Stretch">
-
-                            <TextBox Grid.Column="0"
-                                     Text="{Binding Header, Mode=TwoWay}"
-                                     PlaceholderText="Name des Themas"
-                                     TextWrapping="NoWrap"
-                                     Foreground="{DynamicResource AppForegroundBrush}"
-                                     HorizontalContentAlignment="Center"
-                                     VerticalContentAlignment="Center"
-                                     ToolTip.Tip="Der Name des Themas"/>
-                            <ColorPicker Grid.Column="2"
-                                         Color="{Binding SelectedColor, Mode=TwoWay}"
-                                         HorizontalAlignment="Stretch"
-                                         ToolTip.Tip="Die Farbe die das Thema im Einsatzplan haben wird"/>
-                        
-                        </Grid>
-
-                    </ct:ExtendingCard.HeaderContent>
-
-                </ct:ExtendingCard>
-
-            </DataTemplate>
-
-        </ct:EditCardsControl.ItemTemplate>
-
-    </ct:EditCardsControl>
-             -->
     <ScrollViewer Margin="0,0,0,0">
 		<ScrollViewer.Resources>
 			<x:Double x:Key="ScrollBarSize">8</x:Double>
@@ -95,8 +48,39 @@
                     </DataTemplate>
                 </ct:LevelItemsControl.ItemTemplate>
             </ct:LevelItemsControl>
+
             <ct:GroupItemsControl ItemsSource="{Binding Groups}"
-                                  IsVisible="{Binding ShowGroupsView}" />
+                                  IsVisible="{Binding ShowGroupsView}" >
+                <ct:GroupItemsControl.ItemTemplate>
+
+                    <DataTemplate x:DataType="vm:TopicCardViewModel">
+                        <ct:RemovableCard RemoveButtonCommand="{Binding RemoveCommand}">
+                            <StackPanel Orientation="Vertical">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox Text="{Binding Header, Mode=TwoWay}"
+                                             PlaceholderText="Name des Themas"
+                                             TextWrapping="NoWrap"
+                                             Margin="0,0,10,0"
+                                             Foreground="{DynamicResource AppForegroundBrush}"
+                                             HorizontalContentAlignment="Center"
+                                             VerticalContentAlignment="Center"
+                                             ToolTip.Tip="Der Name des Themas"/>
+                                    <ColorPicker Color="{Binding SelectedColor, Mode=TwoWay}"
+                                                 HorizontalAlignment="Stretch"
+                                                 ToolTip.Tip="Die Farbe die das Thema im Einsatzplan haben wird"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox IsChecked="{Binding HasDate, Mode=TwoWay}"
+                                              Content="Fester Zeitraum"
+                                              Margin="10,0,0,0"
+                                              VerticalAlignment="Center"
+                                              ToolTip.Tip="Gibt an, ob für dieses Thema in einem Vorgegebenen Zeitraum stattfindet"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </ct:RemovableCard>
+                    </DataTemplate>
+                </ct:GroupItemsControl.ItemTemplate>
+            </ct:GroupItemsControl>
         </Panel>		
 	</ScrollViewer>
 </UserControl>
