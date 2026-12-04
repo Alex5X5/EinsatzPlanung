@@ -92,9 +92,6 @@
 		</Button>
 
 		<Grid IsVisible="{Binding IsSettingsOpen}">
-			<Button Background="#66000000"
-					BorderThickness="0"
-					Command="{Binding CloseSettingsCommand}"/>
 
 			<Border Width="360"
 					HorizontalAlignment="Right"
