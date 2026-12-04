@@ -7,14 +7,28 @@
              x:Class="Einsatzplanung.GUI.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
-    <StackPanel Orientation="Horizontal"
-                VerticalAlignment="Top"
-                Spacing="12">
-        <TextBlock Text="Alex ..."
-                   VerticalAlignment="Center"/>
-        <ToggleSwitch IsChecked="{Binding ToggleButton}"
-                      OffContent="... nerft"
-                      OnContent="... sitzt"
-                      VerticalAlignment="Center"/>
-    </StackPanel>
+    <Grid RowDefinitions="Auto,*"
+          Margin="24">
+        <Grid ColumnDefinitions="Auto,*">
+            <Button Content="Zurück"
+                    Command="{Binding GoBackCommand}"/>
+            <TextBlock Grid.Column="1"
+                       Text="Einstellungen"
+                       FontSize="24"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+        </Grid>
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Top"
+                    Spacing="12"
+                    Margin="0,24,0,0">
+            <TextBlock Text="Alex ..."
+                       VerticalAlignment="Center"/>
+            <ToggleSwitch IsChecked="{Binding ToggleButton}"
+                          OffContent="... nerft"
+                          OnContent="... sitzt"
+                          VerticalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
 </UserControl>

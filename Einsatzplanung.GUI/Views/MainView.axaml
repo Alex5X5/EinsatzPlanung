@@ -18,6 +18,9 @@
 		<DataTemplate DataType="vm:SaveViewModel">
 			<v:SaveView />
 		</DataTemplate>
+		<DataTemplate DataType="vm:SettingsViewModel">
+			<v:SettingsView />
+		</DataTemplate>
 	</UserControl.DataTemplates>
 
 	<Grid>
@@ -31,7 +34,8 @@
 				<StackPanel Grid.Row="0"
 							Orientation="Horizontal"
 							HorizontalAlignment="Center"
-							Margin="0,20,0,5">
+							Margin="0,20,0,5"
+							IsVisible="{Binding !IsSettingsPageActive}">
 
 					<Button Classes="nav-bar-button"
 							Command="{Binding NavBarClickCommand}"
@@ -78,6 +82,7 @@
 		<Button HorizontalAlignment="Right"
 				VerticalAlignment="Top"
 				Margin="0,8,12,0"
+				IsVisible="{Binding !IsSettingsPageActive}"
 				Width="48"
 				Height="48"
 				Background="Transparent"
@@ -91,31 +96,5 @@
 					   VerticalAlignment="Center"/>
 		</Button>
 
-		<Grid IsVisible="{Binding IsSettingsOpen}">
-
-			<Border Width="360"
-					HorizontalAlignment="Right"
-					VerticalAlignment="Stretch"
-					Background="{DynamicResource AppBackgroundBrush}"
-					BorderBrush="{DynamicResource ButtonBorderBrush}"
-					BorderThickness="1,0,0,0"
-					Padding="24">
-				<Grid RowDefinitions="Auto,*">
-					<Grid ColumnDefinitions="*,Auto" Margin="0,0,0,20">
-						<TextBlock Text="Einstellungen"
-								   FontSize="24"
-								   VerticalAlignment="Center"/>
-						<Button Grid.Column="1"
-								Content="×"
-								Background="Transparent"
-								BorderThickness="0"
-								FontSize="24"
-								Command="{Binding CloseSettingsCommand}"
-								ToolTip.Tip="Schließen"/>
-					</Grid>
-					<v:SettingsView Grid.Row="1"/>
-				</Grid>
-			</Border>
-		</Grid>
 	</Grid>
 </UserControl>

@@ -18,22 +18,24 @@ public partial class MainViewModel : ViewModelBase {
 	[ObservableProperty]
 	private ViewModelBase currentPage;
 
-	[ObservableProperty]
-	private bool isSettingsOpen;
+	private ViewModelBase? previousPage;
 
 	// Check if the current page is the import/edit/save page
 	public bool IsImportPageActive => CurrentPage is ImportViewModel;
 	public bool IsEditPageActive => CurrentPage is EditViewModel;
 	public bool IsSavePageActive => CurrentPage is SaveViewModel;
+	public bool IsSettingsPageActive => CurrentPage is SettingsViewModel;
 
 	// Check again when the current page changes
 	partial void OnCurrentPageChanged(ViewModelBase value) {
 		OnPropertyChanged(nameof(IsImportPageActive));
 		OnPropertyChanged(nameof(IsEditPageActive));
 		OnPropertyChanged(nameof(IsSavePageActive));
+		OnPropertyChanged(nameof(IsSettingsPageActive));
 	}
 
 	public void ChangePage<T>() where T : ViewModelBase {
+		previousPage = null;
 		CurrentPage = App.Current.Services.GetRequiredService<T>();
 	}
 
@@ -53,12 +55,17 @@ public partial class MainViewModel : ViewModelBase {
 
 	[RelayCommand]
 	private void OpenSettings() {
-		IsSettingsOpen = true;
+		if (IsSettingsPageActive)
+			return;
+
+		previousPage = CurrentPage;
+		CurrentPage = App.Current.Services.GetRequiredService<SettingsViewModel>();
 	}
 
 	[RelayCommand]
-	private void CloseSettings() {
-		IsSettingsOpen = false;
+	public void GoBack() {
+		CurrentPage = previousPage ?? App.Current.Services.GetRequiredService<ImportViewModel>();
+		previousPage = null;
 	}
         
 }
