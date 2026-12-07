@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 
 using DocumentFormat.OpenXml.Drawing.Charts;
@@ -34,6 +35,7 @@ public partial class GroupItemsControl : TemplatedControl {
 	private OverlayLayer? overlay;
 	private Border? dragVisual;
 	private Border? dropIndicator;
+	private RenderTargetBitmap? dragSnapshot;
 
 	private bool isDragging;
 	private double dragScale = 1;
@@ -135,11 +137,19 @@ public partial class GroupItemsControl : TemplatedControl {
 		dragScale = draggedControl.TransformToVisual(overlay)?.M11 ?? 1; 
 
 		grabOffset = e.GetPosition(draggedControl) * dragScale;
+		double renderScaling = TopLevel.GetTopLevel(draggedControl)?.RenderScaling ?? 1;
+		var bounds = draggedControl.Bounds;
+		dragSnapshot = new RenderTargetBitmap(
+			new PixelSize(
+				Math.Max(1, (int)Math.Ceiling(bounds.Width * renderScaling)),
+				Math.Max(1, (int)Math.Ceiling(bounds.Height * renderScaling))),
+			new Vector(96 * renderScaling, 96 * renderScaling));
+		dragSnapshot.Render(draggedControl);
 		dragVisual = new Border {
 			Width = draggedControl.Bounds.Width * dragScale,
 			Height = draggedControl.Bounds.Height * dragScale,
-			Background = new VisualBrush {
-				Visual = draggedControl,
+			Child = new Image {
+				Source = dragSnapshot,
 				Stretch = Stretch.Fill,
 			},
 			Opacity = 1,
@@ -156,6 +166,7 @@ public partial class GroupItemsControl : TemplatedControl {
 		overlay.Children.Add(dropIndicator);
 		
 		UpdateDragVisual(e);
+		draggedControl.Opacity = 0;
 	}
 
 	private void UpdateDragVisual(PointerEventArgs e) {
@@ -168,6 +179,8 @@ public partial class GroupItemsControl : TemplatedControl {
 	private void EndDragVisual() {
 		if (dragVisual is not null)
 			overlay?.Children.Remove(dragVisual);
+		dragSnapshot?.Dispose();
+		dragSnapshot = null;
 		if (draggedControl is not null)
 			draggedControl.Opacity = 1;
 		if (dropIndicator is not null)

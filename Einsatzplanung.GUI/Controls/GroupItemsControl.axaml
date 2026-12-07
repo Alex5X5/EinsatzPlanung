@@ -25,7 +25,7 @@
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     Background="{DynamicResource CardBackgroundBrush}"
-                                    Padding="30,30,20,20">
+                                    Padding="15,10,10,10">
             
                                 <ct:EditCardsControl ItemsSource="{Binding}">
             
