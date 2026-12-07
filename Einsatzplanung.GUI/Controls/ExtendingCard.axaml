@@ -11,7 +11,7 @@
 					<Button Content="Refresh" />
 				</ct:ExtendingCard.HeaderContent>
 
-				<TextBlock Text="First" />
+				<TextBlock Text="Firstt" />
 				<TextBlock Text="Second" />
 
 			</ct:ExtendingCard>
