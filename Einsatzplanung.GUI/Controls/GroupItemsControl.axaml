@@ -7,28 +7,15 @@
                     xmlns:collections="clr-namespace:System.Collections;assembly=System.Runtime"
                     xmlns:sys="using:System">
     <ControlTheme x:Key="{x:Type ct:GroupItemsControl}" TargetType="ct:GroupItemsControl">
-        
         <Setter Property="Template">
-        
             <ControlTemplate>
-                <ItemsControl Name="CardsControl" ItemsSource="{TemplateBinding ItemsSource}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="collections:IEnumerable">
-                            <Border HorizontalAlignment="Center"
-                                    BorderBrush="{DynamicResource CardBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="6"
-                                    Background="{DynamicResource CardBackgroundBrush}"
-                                    Padding="30,30,20,20">
-                                <ItemsControl ItemsSource="{Binding}"
-                                              ItemTemplate="{Binding ItemTemplate, RelativeSource={RelativeSource AncestorType=ct:GroupItemsControl}}" />
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-             </ControlTemplate>
-
+                <Panel>
+                    <StackPanel Name="PART_GroupsPanel"
+                                HorizontalAlignment="Center"
+                                Orientation="Vertical"
+                                Spacing="{TemplateBinding HorizontalSpacing}"/>
+                </Panel>
+            </ControlTemplate>
         </Setter>
-
     </ControlTheme>
 </ResourceDictionary>
