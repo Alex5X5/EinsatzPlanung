@@ -7,38 +7,43 @@
              x:Class="Einsatzplanung.GUI.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
-    <Grid RowDefinitions="Auto,*,*"
+    <Grid RowDefinitions="Auto,*,Auto"
           Margin="24">
+
         <Grid>
-            <TextBlock Grid.Column="1"
-                       Text="Einstellungen"
-                       FontSize="24"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"/>
-            <Button Content="Zurück"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Command="{Binding GoBackCommand}"/>
-                </Grid>
-                <StackPanel Grid.Row="1"
-                Orientation="Horizontal"
-                VerticalAlignment="Top"
-                Spacing="12"
-                Margin="0,24,0,0">
+            <TextBlock Text="Einstellungen"
+                       FontSize="24"  
+                       HorizontalAlignment="Center" 
+                       VerticalAlignment="Center"/> 
+            <Button Content="Zurück" 
+                    HorizontalAlignment="Right" 
+                    VerticalAlignment="Top" 
+                    Command="{Binding GoBackCommand}"/> 
+        </Grid> 
 
-                <Svg Path="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"/>
-                <Svg Path="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"/>
+        <Grid Grid.Row="1" 
+              ColumnDefinitions="*,*" 
+              ColumnSpacing="12" 
+              Margin="0,24,0,0"> 
 
-            </StackPanel>
-            <StackPanel Grid.Row="2"
-            Orientation="Horizontal"
-            VerticalAlignment="Top"
-            Spacing="12"
-            Margin="0,24,0,0">
+            <Svg Grid.Column="0"
+                 Path="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"
+                 Stretch="Uniform"
+                 VerticalAlignment="Top"/>
+
+            <Svg Grid.Column="1"
+                 Path="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"
+                 Stretch="Uniform"
+                 VerticalAlignment="Top"/>
+        </Grid>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    Margin="0,24,0,0">
             <ToggleSwitch IsChecked="{Binding ToggleButton}"
-            OnContent="Dunkler Modus aktiv"
-            OffContent="Heller Modus aktiv"
-            VerticalAlignment="Center"/>
-            </StackPanel>
+                          OnContent="Dunkler Modus aktiv"
+                          OffContent="Heller Modus aktiv"
+                          VerticalAlignment="Center"/>
+        </StackPanel>
     </Grid>
 </UserControl>
