@@ -19,26 +19,26 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Top"
                     Command="{Binding GoBackCommand}"/>
-        </Grid>
-        <StackPanel Grid.Row="1"
-                    Orientation="Horizontal"
-                    VerticalAlignment="Top"
-                    Spacing="12"
-                    Margin="0,24,0,0">
+                </Grid>
+                <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                VerticalAlignment="Top"
+                Spacing="12"
+                Margin="0,24,0,0">
+
+                <Svg Path="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"/>
+                <Svg Path="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"/>
+
+            </StackPanel>
+            <StackPanel Grid.Row="2"
+            Orientation="Horizontal"
+            VerticalAlignment="Top"
+            Spacing="12"
+            Margin="0,24,0,0">
             <ToggleSwitch IsChecked="{Binding ToggleButton}"
-                          OnContent="Dunkler Modus aktiv"
-                          OffContent="Heller Modus aktiv"
-                          VerticalAlignment="Center"/>
-        </StackPanel>
-        <StackPanel Grid.Row="2"
-                    Orientation="Horizontal"
-                    VerticalAlignment="Top"
-                    Spacing="12"
-                    Margin="0,24,0,0">
-            <ToggleSwitch IsChecked="{Binding ToggleButton}"
-                          OnContent="Themen Modus 1 (Alex) aktiv"
-                          OffContent="Themen Modus 2 (Mathis) aktiv"
-                          VerticalAlignment="Center"/>
-        </StackPanel>
+            OnContent="Dunkler Modus aktiv"
+            OffContent="Heller Modus aktiv"
+            VerticalAlignment="Center"/>
+            </StackPanel>
     </Grid>
 </UserControl>
