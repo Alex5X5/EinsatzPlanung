@@ -27,7 +27,7 @@ public sealed class PlanExportService : IPlanExportService {
 	private const int TEACHER_COLUMN = 3;
 	private const int DAY_COLUMN = 4;
 	private const int WEEK_DATE_ROW = 4;
-	private const int WEEK_OFFSET_ROW = 4;
+	private const int WEEK_OFFSET_ROW = 5;
 	private const int WEEK_COLUMN = 5;
 	private const int DATA_START_ROW = 6;
 	private const int DATA_START_COLUMN = 6;
