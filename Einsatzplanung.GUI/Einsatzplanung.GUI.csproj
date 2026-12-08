@@ -42,8 +42,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <AdditionalFiles Include="Windows\PopUp\ConfirmPopupView.axaml" />
-	  <AdditionalFiles Include="Windows\PopUp\NotifyPopupView.axaml" />
+	  <AdditionalFiles Include="Windows\PopUp\ConfirmPopup.axaml" />
+	  <AdditionalFiles Include="Windows\PopUp\NotifyPopup.axaml" />
 	</ItemGroup>
 
 </Project>

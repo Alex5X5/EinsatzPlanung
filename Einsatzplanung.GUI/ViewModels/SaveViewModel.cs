@@ -73,7 +73,7 @@ public partial class SaveViewModel : ViewModelBase {
 	[RelayCommand]
 	private async Task Export() {
 		ErrorString = ""; //Resetting Error Message when trying to export again
-		IPopupService popupService = App.Current.Services.GetRequiredService<IPopupService>();
+		IPopupService popupService = App.GetRequiredService<IPopupService>();
 		var generator = App.GetRequiredService<SolverGeneratorService>();
 		var export = App.GetRequiredService<IPlanExportService>();
 		var config = new GeneratorConfig() {
@@ -86,12 +86,12 @@ public partial class SaveViewModel : ViewModelBase {
 				() => {
 					export.ExportPlan(GetFileName(), plan);
 				});
-			popupService.Notify("Export Erfolgreich", "Einsatzplan erfolgreich exportiert");
+			_ = popupService.NotifyAsync("Export Erfolgreich", "Einsatzplan erfolgreich exportiert");
 			watch.Stop();
 			Console.WriteLine($"Generating took {watch.ElapsedMilliseconds} ms");
 		} catch(Exception e) {
 			ErrorString = e.Message;
-			popupService.Warn(e.Message);
+			_ = popupService.WarnAsync("Fehler", e.Message);
 		}
 	}
 
