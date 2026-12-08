@@ -1,23 +1,19 @@
-﻿using Avalonia.Interactivity;
-using Avalonia.Media;
+﻿namespace Einsatzplanung.GUI.ViewModels.PopUp;
 
-using System;
-
-namespace Einsatzplanung.GUI.ViewModels.PopUp;
-using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 public partial class NotifyPopupViewModel : ViewModelBase {
 
-	public NotifyPopupViewModel(string header, string message, bool isError = false, string errorMessage = "") {
+	[ObservableProperty]
+	private string header;
+	[ObservableProperty]
+	public string message;
+	[ObservableProperty]
+	public bool isError;
+	
+	public NotifyPopupViewModel(string header, string message, bool isError = false) {
 		Header = header;
 		Message = message;
 		IsError = isError;
-		ErrorMessage = errorMessage;
 	}
-	
-	public string Header { get; set; }
-	public string Message { get; set; }
-	public bool IsError { get; set; }
-	public string ErrorMessage { get; set; }
-	
 }

@@ -17,13 +17,12 @@ using System.Threading.Tasks;
 		///  </summary>
 		///  <param name="title"> <see cref="string"/> </param>
 		///  <param name="message"><see cref="string"/> </param>
-		void Notify(string title, string message);
+		Task NotifyAsync(string title, string message);
 
 		///  <summary>
 		///	 Creates a popup with a warning message
 		///  </summary>
-		///  <param name="errorMessage"> <see cref="string"/> </param>
 		///  <param name="title"> <see cref="string"/> </param>
 		///  <param name="message"><see cref="string"/> </param>
-		void Warn(string errorMessage,string title = "Error", string message = "Ein fehler ist aufgetreten!");
-}
+		Task WarnAsync(string title, string message = "Ein fehler ist aufgetreten!");
+	}
