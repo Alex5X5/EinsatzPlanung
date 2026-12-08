@@ -7,6 +7,30 @@
              x:Class="Einsatzplanung.GUI.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
+    <UserControl.Styles>
+        <Style Selector="RadioButton.imageCard">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                    Background="{TemplateBinding Background}"/>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="Border.frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+        </Style>
+        <Style Selector="RadioButton.imageCard:pointerover Border.frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+        </Style>
+        <Style Selector="RadioButton.imageCard:checked Border.frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
     <Grid RowDefinitions="Auto,Auto,Auto"
           Margin="24">
 
@@ -26,44 +50,47 @@
               ColumnSpacing="12"
               Margin="0,40,0,0">
  
-            <Grid Grid.Column="0"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Top">
+            <RadioButton Grid.Column="0"
+                         Classes="imageCard"
+                         GroupName="SettingsImages"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Top">
+                <Grid>
+                    <Border CornerRadius="12" ClipToBounds="True">
+                        <Image Stretch="Uniform">
+                            <Image.Source>
+                                <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"/>
+                            </Image.Source>
+                        </Image>
+                    </Border>
 
-                <Border CornerRadius="12"
-                        ClipToBounds="True">
-                    <Image Stretch="Uniform">
-                        <Image.Source>
-                            <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"/>
-                        </Image.Source>
-                    </Image>
-                </Border>
+                    <Border Classes="frame"
+                            BorderThickness="2"
+                            CornerRadius="12"
+                            IsHitTestVisible="False"/>
+                </Grid>
+            </RadioButton>
 
-                <!-- Rahmen liegt über dem Bild -->
-                <Border BorderBrush="{DynamicResource CardBorderBrush}"
-                        BorderThickness="2"
-                        CornerRadius="12"
-                        IsHitTestVisible="False"/>
-            </Grid>
+            <RadioButton Grid.Column="1"
+                        Classes="imageCard"
+                        GroupName="SettingsImages"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top">
+                <Grid>
+                    <Border CornerRadius="12" ClipToBounds="True">
+                        <Image Stretch="Uniform">
+                            <Image.Source>
+                                <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"/>
+                            </Image.Source>
+                        </Image>
+                    </Border>
 
-            <Grid Grid.Column="1"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Top">
-
-                <Border CornerRadius="12"
-                        ClipToBounds="True">
-                    <Image Stretch="Uniform">
-                        <Image.Source>
-                            <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"/>
-                        </Image.Source>
-                    </Image>
-                </Border>
-
-                <Border BorderBrush="{DynamicResource CardBorderBrush}"
-                        BorderThickness="2"
-                        CornerRadius="12"
-                        IsHitTestVisible="False"/>
-            </Grid>
+                    <Border Classes="frame"
+                            BorderThickness="2"
+                            CornerRadius="12"
+                            IsHitTestVisible="False"/>
+                </Grid>
+            </RadioButton>
         </Grid>
 
         <StackPanel Grid.Row="2"
