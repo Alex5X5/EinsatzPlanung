@@ -7,28 +7,9 @@
              x:Class="Einsatzplanung.GUI.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
-    <UserControl.Styles>
-        <Style Selector="RadioButton.imageCard">
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <ControlTemplate>
-                    <ContentPresenter Content="{TemplateBinding Content}"
-                                    Background="{TemplateBinding Background}"/>
-                </ControlTemplate>
-            </Setter>
-        </Style>
 
-        <Style Selector="Border.frame">
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
-        </Style>
-        <Style Selector="RadioButton.imageCard:pointerover Border.frame">
-            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
-        </Style>
-        <Style Selector="RadioButton.imageCard:checked Border.frame">
-            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
-        </Style>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Einsatzplanung.GUI/Styles/SettingsView.styles.axaml" />
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,Auto,Auto"
@@ -77,7 +58,10 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Top">
                 <Grid>
-                    <Border CornerRadius="12" ClipToBounds="True">
+                    <Border CornerRadius="12"
+                            ClipToBounds="True"
+                            Padding="10"
+                            Background="{DynamicResource AppBackgroundBrush}">
                         <Image Stretch="Uniform">
                             <Image.Source>
                                 <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"/>
@@ -103,3 +87,4 @@
         </StackPanel>
     </Grid>
 </UserControl>
+ 
