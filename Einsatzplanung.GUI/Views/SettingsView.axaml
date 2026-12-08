@@ -7,7 +7,7 @@
              x:Class="Einsatzplanung.GUI.Views.SettingsView" 
              x:DataType="vm:SettingsViewModel"> 
  
-    <Grid RowDefinitions="Auto,*,Auto" 
+    <Grid RowDefinitions="Auto,Auto,Auto" 
           Margin="24"> 
  
         <Grid> 
@@ -22,9 +22,9 @@
         </Grid>
  
         <Grid Grid.Row="1"
-              ColumnDefinitions="2*,2*,*"
+              ColumnDefinitions="0.5*,0.5*,*"
               ColumnSpacing="12"
-              Margin="0,24,0,0">
+              Margin="0,40,0,0">
  
             <Border Grid.Column="0"
                     BorderBrush="{DynamicResource CardBorderBrush}"
@@ -53,7 +53,7 @@
  
         <StackPanel Grid.Row="2" 
                     Orientation="Horizontal" 
-                    Margin="0,24,0,0"> 
+                    Margin="0,18,0,0"> 
             <ToggleSwitch IsChecked="{Binding ToggleButton}" 
                           OnContent="Dunkler Modus aktiv" 
                           OffContent="Heller Modus aktiv" 
