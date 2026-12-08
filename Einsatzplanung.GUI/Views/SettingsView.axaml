@@ -1,17 +1,17 @@
-<UserControl xmlns="https://github.com/avaloniaui" 
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:vm="using:Einsatzplanung.GUI.ViewModels" 
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450" 
-             x:Class="Einsatzplanung.GUI.Views.SettingsView" 
-             x:DataType="vm:SettingsViewModel"> 
- 
-    <Grid RowDefinitions="Auto,Auto,Auto" 
-          Margin="24"> 
- 
-        <Grid> 
-            <TextBlock Text="Einstellungen" 
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Einsatzplanung.GUI.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Einsatzplanung.GUI.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto"
+          Margin="24">
+
+        <Grid>
+            <TextBlock Text="Einstellungen"
                        FontSize="24"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"/>
@@ -20,45 +20,59 @@
                     VerticalAlignment="Top"
                     Command="{Binding GoBackCommand}"/>
         </Grid>
- 
+
         <Grid Grid.Row="1"
               ColumnDefinitions="0.5*,0.5*,*"
               ColumnSpacing="12"
               Margin="0,40,0,0">
  
-            <Border Grid.Column="0"
-                    BorderBrush="{DynamicResource CardBorderBrush}"
-                    BorderThickness="2"
-                    CornerRadius="8"
-                    ClipToBounds="True"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Top">
+            <Grid Grid.Column="0"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top">
 
-                <Svg Path="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"
-                    Stretch="Uniform"/>
+                <Border CornerRadius="12"
+                        ClipToBounds="True">
+                    <Image Stretch="Uniform">
+                        <Image.Source>
+                            <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"/>
+                        </Image.Source>
+                    </Image>
+                </Border>
 
-            </Border>
+                <!-- Rahmen liegt über dem Bild -->
+                <Border BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="2"
+                        CornerRadius="12"
+                        IsHitTestVisible="False"/>
+            </Grid>
 
-            <Border Grid.Column="1"
-                    BorderBrush="{DynamicResource CardBorderBrush}"
-                    BorderThickness="2"
-                    CornerRadius="8"
-                    ClipToBounds="True"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Top">
-                <Svg Path="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"
-                    Stretch="Uniform"/>
-            </Border>
-        </Grid> 
- 
-        <StackPanel Grid.Row="2" 
-                    Orientation="Horizontal" 
-                    Margin="0,18,0,0"> 
-            <ToggleSwitch IsChecked="{Binding ToggleButton}" 
-                          OnContent="Dunkler Modus aktiv" 
-                          OffContent="Heller Modus aktiv" 
-                          VerticalAlignment="Center"/> 
-        </StackPanel> 
-    </Grid> 
-</UserControl> 
- 
+            <Grid Grid.Column="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top">
+
+                <Border CornerRadius="12"
+                        ClipToBounds="True">
+                    <Image Stretch="Uniform">
+                        <Image.Source>
+                            <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"/>
+                        </Image.Source>
+                    </Image>
+                </Border>
+
+                <Border BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="2"
+                        CornerRadius="12"
+                        IsHitTestVisible="False"/>
+            </Grid>
+        </Grid>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    Margin="0,18,0,0">
+            <ToggleSwitch IsChecked="{Binding ToggleButton}"
+                          OnContent="Dunkler Modus aktiv"
+                          OffContent="Heller Modus aktiv"
+                          VerticalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
