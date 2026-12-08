@@ -75,7 +75,7 @@ public partial class SaveViewModel : ViewModelBase {
 
 	[RelayCommand]
 	private async Task Export() {
-		ErrorString = "";
+		ErrorString = "Wird Exportiert";
 		var generator = App.GetRequiredService<SolverGeneratorService>();
 		var export = App.GetRequiredService<IPlanExportService>();
 		var config = new GeneratorConfig() {
@@ -83,7 +83,6 @@ public partial class SaveViewModel : ViewModelBase {
 		};
 		try {
 			MessageColor = new SolidColorBrush(OkColor);
-			ErrorString = "Wird Exportiert";
 			var watch = Stopwatch.StartNew();
 			var plan = await generator.GeneratePlanAsync(config);
 			await export.ExportPlanAsync(GetFileName(), plan);
