@@ -1,5 +1,3 @@
-using Einsatzplanung.GUI.Services;
-
 namespace Einsatzplanung.GUI;
 
 using System;
@@ -18,6 +16,9 @@ using Einsatzplanung.Generation.Services;
 
 using Einsatzplanung.GUI.Views;
 using Einsatzplanung.GUI.ViewModels;
+using Einsatzplanung.GUI.Interfaces;
+using Einsatzplanung.GUI.Services;
+
 using Einsatzplanung.GUI.ViewModels.Edit;
 
 using Einsatzplanung.Input.Interfaces;
@@ -49,6 +50,8 @@ public partial class App : Application {
 
 		PathService.ExtractFiles("Einsatzplanung");
 
+		Services.GetRequiredService<ISettingsService>().LoadSettings();
+
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
 			desktop.MainWindow = new MainWindow() {
 				DataContext = Services.GetRequiredService<MainViewModel>(),
@@ -71,6 +74,7 @@ public partial class App : Application {
 		// or just as an argument in a custructor
 
 		collection.AddSingleton<ILastSelectionService, LastSelectionService>();
+		collection.AddSingleton<ISettingsService, SettingsService>();
 
 		collection.AddSingleton<GeneralConfigService>();
 

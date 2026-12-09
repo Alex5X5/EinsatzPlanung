@@ -35,9 +35,14 @@
                          Classes="imageCard"
                          GroupName="SettingsImages"
                          HorizontalAlignment="Center"
-                         VerticalAlignment="Top">
+                         VerticalAlignment="Top"
+                         IsChecked="{Binding LevelSelected}"
+                         Command="{Binding SelectLevelCommand}">
                 <Grid>
-                    <Border CornerRadius="12" ClipToBounds="True">
+                    <Border CornerRadius="12"
+                            ClipToBounds="True"
+                            Padding="10"
+                            Background="{DynamicResource AppBackgroundBrush}">
                         <Image Stretch="Uniform">
                             <Image.Source>
                                 <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"/>
@@ -53,10 +58,12 @@
             </RadioButton>
 
             <RadioButton Grid.Column="1"
-                        Classes="imageCard"
-                        GroupName="SettingsImages"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Top">
+                         Classes="imageCard"
+                         GroupName="SettingsImages"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Top"
+                         IsChecked="{Binding GroupSelected}"
+                         Command="{Binding SelectGroupCommand}">
                 <Grid>
                     <Border CornerRadius="12"
                             ClipToBounds="True"
@@ -80,7 +87,7 @@
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
                     Margin="0,18,0,0">
-            <ToggleSwitch IsChecked="{Binding ToggleButton}"
+            <ToggleSwitch IsChecked="{Binding BrightnessToggle}"
                           OnContent="Dunkler Modus aktiv"
                           OffContent="Heller Modus aktiv"
                           VerticalAlignment="Center"/>

@@ -45,12 +45,25 @@ public partial class MainViewModel : ViewModelBase {
 	
 	[RelayCommand]
 	private void OnNavBarClick(Type type) {
-		
-		var method = GetType()
-			.GetMethod(nameof(ChangePage))
-			?.MakeGenericMethod(type);
-
-		method?.Invoke(this, null);
+		if (CurrentPage.GetType() == type)
+			return;
+		previousPage = CurrentPage;
+		switch (type.Name) {
+			case nameof(ImportViewModel):
+				CurrentPage = App.GetRequiredService<ImportViewModel>();
+				break;
+			case nameof(EditViewModel):
+				CurrentPage = App.GetRequiredService<EditViewModel>();
+				break;
+			case nameof(SaveViewModel):
+				CurrentPage = App.GetRequiredService<SaveViewModel>();
+				break;
+			case nameof(SettingsViewModel):
+				CurrentPage = App.GetRequiredService<SettingsViewModel>();
+				break;
+			default:
+				throw new InvalidOperationException($"Can not navigate to {type.Name}");
+		}
 	}
 
 	[RelayCommand]
