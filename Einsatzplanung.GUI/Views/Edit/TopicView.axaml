@@ -52,6 +52,8 @@
 
             <ct:GroupItemsControl ItemsSource="{Binding Groups}"
                                   ItemMovedCommand="{Binding CardMovedCommand}"
+                                  GroupBackground="{DynamicResource CardBackgroundBrush}"
+                                  GroupBorderBrush="{DynamicResource CardBorderBrush}"
                                   IsVisible="{Binding ShowGroupsView}">
                 
                 <ct:GroupItemsControl.ItemTemplate>
