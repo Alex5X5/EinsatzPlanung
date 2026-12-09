@@ -16,6 +16,19 @@ public class SettingsService : ISettingsService {
 	private const string LEVEL_TOPICS_VIEW_KEY = "LevelTopics";
 	private const string GROUP_TOPICS_VIEW_KEY = "GroupTopics";
 
+	public event Action<string>? ThemeChanged;
+	private string theme = "light";
+	public string Theme {
+		get => theme;
+		set {
+			string val = value.ToLower();
+			if (val == theme)
+				return;
+			theme = val;
+			ThemeChanged?.Invoke(theme);
+		}
+	}
+
 
 	public bool IsBrightMode { get; set; } = false;
 

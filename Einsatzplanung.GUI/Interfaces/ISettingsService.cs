@@ -1,6 +1,11 @@
-﻿namespace Einsatzplanung.GUI.Interfaces;
+﻿using System;
+
+namespace Einsatzplanung.GUI.Interfaces;
 
 public interface ISettingsService {
+
+	public event Action<string>? ThemeChanged;
+	public string Theme { get; set; }
 
 	public bool IsBrightMode { get; set; }
 

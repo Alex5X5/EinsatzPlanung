@@ -13,7 +13,6 @@ public partial class SettingsViewModel : ViewModelBase {
 	private readonly ISettingsService settingsService;
 
 	[ObservableProperty]
-	[NotifyPropertyChangedFor(nameof(BrightnessToggleText))]
 	private bool brightnessToggle = true;
 	
 	[ObservableProperty]
@@ -21,8 +20,6 @@ public partial class SettingsViewModel : ViewModelBase {
 
 	[ObservableProperty]
 	private bool groupSelected = false;
-
-	private string BrightnessToggleText => BrightnessToggle ? "Heller Modus aktiv" : "Dunkler Modus aktiv";
 
 	public SettingsViewModel(MainViewModel mainViewModel, ISettingsService settingsService) {
 		this.mainViewModel = mainViewModel;
@@ -42,15 +39,14 @@ public partial class SettingsViewModel : ViewModelBase {
 	protected override async Task OnUnloadAsync(CancellationToken token) {
 		await Task.Run(
 			() => {
-				settingsService.IsBrightMode = BrightnessToggle;
 				settingsService.SaveSettings();
 			}
 		);
 	}
 
 	partial void OnBrightnessToggleChanged(bool value) {
-		//isLightModeSelected = value;
-		//isDarkModeEnabled = !value;
+		settingsService.IsBrightMode = value;
+		settingsService.Theme = value ? "light" : "dark";
 	}
 
 	[RelayCommand]

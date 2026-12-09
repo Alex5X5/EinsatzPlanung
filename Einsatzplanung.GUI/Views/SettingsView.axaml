@@ -87,7 +87,7 @@
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
                     Margin="0,18,0,0">
-            <ToggleSwitch IsChecked="{Binding BrightnessToggle}"
+            <ToggleSwitch IsChecked="{Binding !BrightnessToggle}"
                           OnContent="Dunkler Modus aktiv"
                           OffContent="Heller Modus aktiv"
                           VerticalAlignment="Center"/>
