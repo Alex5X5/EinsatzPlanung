@@ -22,6 +22,7 @@ public partial class TopicViewModel : ViewModelBase, IEditViewChild {
 
 	private IConfigExportService<TopicConfig> exportService;
 	private IConfigService<TopicConfig> configService;
+	private ISettingsService settingsService;
 
 	public string Header { get; } = string.Empty;
 
@@ -31,11 +32,13 @@ public partial class TopicViewModel : ViewModelBase, IEditViewChild {
 	[ObservableProperty]
 	private int activeCardIndex = -1;
 
-	public bool ShowLevelView { get; } = true;
+	[ObservableProperty]
+	private bool showLevelView = true;
+	[ObservableProperty]
+	public bool showGroupsView = false;
 
-	public bool ShowGroupsView { get; } = false;
-
-	public TopicViewModel(IConfigService<TopicConfig> configService, IConfigExportService<TopicConfig> exportService) {
+	public TopicViewModel(IConfigService<TopicConfig> configService, IConfigExportService<TopicConfig> exportService, ISettingsService settingsService) {
+		this.settingsService = settingsService;
 		this.exportService = exportService;
 		this.configService = configService;
 		Cards = [];
@@ -63,6 +66,8 @@ public partial class TopicViewModel : ViewModelBase, IEditViewChild {
 	}
 
 	protected override async Task OnLoadAsync(CancellationToken token) {
+		ShowGroupsView = settingsService.isGroupTopicsEnabled;
+		ShowLevelView = settingsService.IsLeveltopicsEnabled;
 		List<List<TopicCardViewModel>> cards = await Task.Run(async () => {
 			var topics = await configService.GetDataAsync(token);
 			int i = 0;
