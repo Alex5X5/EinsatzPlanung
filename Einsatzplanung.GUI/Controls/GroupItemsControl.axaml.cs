@@ -167,7 +167,9 @@ public partial class GroupItemsControl : TemplatedControl {
 				   || change.Property == GroupMinWidthProperty
 				   || change.Property == GroupMinHeightProperty) {
 			Rebuild();
-		} else if (change.Property == NewGroupDropZoneWidthProperty || change.Property == PaddingProperty) {
+		} else if (change.Property == NewGroupDropZoneWidthProperty
+				   || change.Property == NewGroupDropZoneHeightProperty
+				   || change.Property == PaddingProperty) {
 			UpdateZoneMargin();
 		}
 	}
@@ -212,10 +214,15 @@ public partial class GroupItemsControl : TemplatedControl {
 		if (_groupsPanel is null)
 			return;
 
-		// Padding plus the reserved "new group" drop zones left and right of the groups.
-		double z = Math.Max(0, NewGroupDropZoneWidth);
+		// Padding plus the reserved "new group" drop zones around the groups.
+		double horizontalZone = Math.Max(0, NewGroupDropZoneWidth);
+		double verticalZone = Math.Max(0, NewGroupDropZoneHeight);
 		var pad = Padding;
-		_groupsPanel.Margin = new Thickness(pad.Left + z, pad.Top, pad.Right + z, pad.Bottom);
+		_groupsPanel.Margin = new Thickness(
+			pad.Left + horizontalZone,
+			pad.Top + verticalZone,
+			pad.Right + horizontalZone,
+			pad.Bottom + verticalZone);
 	}
 
 	private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
