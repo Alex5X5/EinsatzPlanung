@@ -30,6 +30,7 @@ using Einsatzplanung.Types.Models.Configuration;
 
 using Einsatzplanung.Util.Services;
 using Einsatzplanung.Util.Interfaces;
+using Avalonia.Styling;
 
 public partial class App : Application {
 
@@ -50,7 +51,9 @@ public partial class App : Application {
 
 		PathService.ExtractFiles("Einsatzplanung");
 
-		Services.GetRequiredService<ISettingsService>().LoadSettings();
+		var settings = Services.GetRequiredService<ISettingsService>();
+		settings.ThemeChanged += ApplyTheme;
+		settings.LoadSettings();
 
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
 			desktop.MainWindow = new MainWindow() {
@@ -135,4 +138,16 @@ public partial class App : Application {
 
 	public static T? GetService<T>() =>
 		Current.Services.GetService<T>();
+
+	private void ApplyTheme(string theme) {
+		Dispatcher.Invoke(() => {
+			if (theme.Equals("dark", StringComparison.OrdinalIgnoreCase)) {
+				RequestedThemeVariant = ThemeVariant.Dark;
+			} else if (theme.Equals("light", StringComparison.OrdinalIgnoreCase)) {
+				RequestedThemeVariant = ThemeVariant.Light;
+			} else {
+				throw new InvalidOperationException($"{theme} is not a valid theme.");
+			}
+		});
+	}
 }
