@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Einsatzplanung.GUI.ViewModels"
+             xmlns:svg="using:Einsatzplanung.GUI.Controls.DynamicSvg"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Einsatzplanung.GUI.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
@@ -43,11 +44,14 @@
                             ClipToBounds="True"
                             Padding="0"
                             Background="{DynamicResource AppBackgroundBrush}">
-                        <Image Stretch="Uniform">
-                            <Image.Source>
-                                <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg"/>
-                            </Image.Source>
-                        </Image>
+                        <svg:DynamicSvg Path="avares://Einsatzplanung.GUI/Assets/Images/LevelsViewGeneral.svg" Stretch="Uniform">
+                            <svg:DynamicSvg.Overrides>
+                                <svg:SvgOverride Key="check_back" Value="#999999" />
+                                <svg:SvgOverride Key="card_back" Value="{DynamicResource CardBackgroundColor}" />
+                                <svg:SvgOverride Key="col_back" Value="#999999" />
+                                <svg:SvgOverride Key="text_back" Value="#66000000" />
+                            </svg:DynamicSvg.Overrides>
+                        </svg:DynamicSvg>
                     </Border>
                 </Grid>
             </RadioButton>
@@ -64,11 +68,15 @@
                             ClipToBounds="True"
                             Padding="0"
                             Background="{DynamicResource AppBackgroundBrush}">
-                        <Image Stretch="Uniform">
-                            <Image.Source>
-                                <SvgImage Source="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg"/>
-                            </Image.Source>
-                        </Image>
+                        <svg:DynamicSvg Path="avares://Einsatzplanung.GUI/Assets/Images/GroupsViewGeneral.svg" Stretch="Uniform">
+                            <svg:DynamicSvg.Overrides>
+                                <svg:SvgOverride Key="group_back" Value="{DynamicResource CardBackgroundColor}" />
+                                <svg:SvgOverride Key="check_back" Value="#999999" />
+                                <svg:SvgOverride Key="card_back" Value="{DynamicResource CardBackgroundColor}" />
+                                <svg:SvgOverride Key="col_back" Value="#999999" />
+                                <svg:SvgOverride Key="text_back" Value="#66000000" />
+                            </svg:DynamicSvg.Overrides>
+                        </svg:DynamicSvg>
                     </Border>
                 </Grid>
             </RadioButton>
