@@ -39,10 +39,10 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <CheckBox IsChecked="{Binding HasDate, Mode=TwoWay}"
-                                            Content="Fester Zeitraum"
-                                            Margin="10,0,0,0"
-                                            VerticalAlignment="Center"
-                                            ToolTip.Tip="Gibt an, ob für dieses Thema in einem Vorgegebenen Zeitraum stattfindet"/>
+                                              Content="Fester Zeitraum"
+                                              Margin="0,0,10,0"
+                                              VerticalAlignment="Center"
+                                              ToolTip.Tip="Gibt an, ob für dieses Thema in einem Vorgegebenen Zeitraum stattfindet"/>
                                 </StackPanel>
                             </StackPanel>
                         </ct:RemovableCard>
