@@ -98,6 +98,13 @@ public partial class DynamicSvg : UserControl {
 		deferTimer.Start();
 	}
 
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
+		base.OnDetachedFromVisualTree(e);
+		deferTimer?.Stop();
+		deferring = false;
+		DisposeCurrent();
+	}
+
 	private void OnDeferTimerTick(object? sender, EventArgs e) {
 		deferTimer?.Stop();
 		deferring = false;
@@ -177,7 +184,7 @@ public partial class DynamicSvg : UserControl {
 			: PlaceholderRegex.Replace(_originalSvg, m =>
 				lookup.TryGetValue(m.Groups[1].Value, out var color)
 					? ToSvgColor(color)
-					: m.Value); // unknown placeholders stay untouched
+					: m.Value);
 		try {
 			var newImage = new SvgImage { Source = SvgSource.LoadFromSvg(svg) };
 			_image.Source = newImage;
@@ -193,11 +200,13 @@ public partial class DynamicSvg : UserControl {
 		_currentImage = null;
 	}
 
-	private static string ToSvgColor(Color c) =>
-		c.A == 255
-			? $"#{c.R:X2}{c.G:X2}{c.B:X2}"
-			: FormattableString.Invariant($"rgba({c.R},{c.G},{c.B},{c.A / 255.0:0.###})");
-
+	private static string ToSvgColor(Color c) {
+		if (c.A == 255)
+			return $"#{c.R:X2}{c.G:X2}{c.B:X2}";
+		else
+			return FormattableString.Invariant($"rgba({c.R},{c.G},{c.B},{c.A / 255.0:0.###})");
+	}
+	
 	private static string? LoadSvgText(string? path) {
 		if (string.IsNullOrWhiteSpace(path))
 			return null;
@@ -217,12 +226,5 @@ public partial class DynamicSvg : UserControl {
 			Debug.WriteLine($"DynamicSvg: failed to load '{path}': {ex}");
 			return null;
 		}
-	}
-
-	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
-		base.OnDetachedFromVisualTree(e);
-		deferTimer?.Stop();
-		deferring = false;
-		DisposeCurrent();
 	}
 }
