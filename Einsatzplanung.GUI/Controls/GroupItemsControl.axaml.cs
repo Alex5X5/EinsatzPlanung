@@ -23,8 +23,8 @@ using Einsatzplanung.GUI.CodeGenerators.Attributes;
 
 /// <summary>
 /// Binds to a list of lists. Every outer list is shown as one <see cref="Border"/> (a "group") that contains
-/// its items stacked vertically. The groups are placed next to each other (horizontally).
-/// Items can be dragged between groups; dropping between/next to the groups creates a new group.
+/// its items stacked vertically. Groups are arranged by the active control template.
+/// Items can be dragged between groups; dropping between groups creates a new group.
 /// Reuses <see cref="ItemMovedEventArgs"/>: "Row" = group index, "Column" = index inside the group.
 /// </summary>
 [TemplatePart(PartGroupsPanel, typeof(StackPanel))]
@@ -67,7 +67,7 @@ public partial class GroupItemsControl : TemplatedControl {
 	private double newGroupDropZoneHeight = 20;
 
 	/// <summary>
-	/// Fraction (0..0.5) of a group's width, measured from its left and right edge, that counts as
+	/// Fraction (0..0.5) of a group's height, measured from its top and bottom edge, that counts as
 	/// "between two groups" when dragging. Together with the space between the groups this is the drop area
 	/// that inserts a new group there. Default 0.1 (10%).
 	/// </summary>
@@ -167,7 +167,9 @@ public partial class GroupItemsControl : TemplatedControl {
 				   || change.Property == GroupMinWidthProperty
 				   || change.Property == GroupMinHeightProperty) {
 			Rebuild();
-		} else if (change.Property == NewGroupDropZoneWidthProperty || change.Property == PaddingProperty) {
+		} else if (change.Property == NewGroupDropZoneWidthProperty
+				   || change.Property == NewGroupDropZoneHeightProperty
+				   || change.Property == PaddingProperty) {
 			UpdateZoneMargin();
 		}
 	}
@@ -212,10 +214,15 @@ public partial class GroupItemsControl : TemplatedControl {
 		if (_groupsPanel is null)
 			return;
 
-		// Padding plus the reserved "new group" drop zones left and right of the groups.
-		double z = Math.Max(0, NewGroupDropZoneWidth);
+		// Padding plus the reserved "new group" drop zones around the groups.
+		double horizontalZone = Math.Max(0, NewGroupDropZoneWidth);
+		double verticalZone = Math.Max(0, NewGroupDropZoneHeight);
 		var pad = Padding;
-		_groupsPanel.Margin = new Thickness(pad.Left + z, pad.Top, pad.Right + z, pad.Bottom);
+		_groupsPanel.Margin = new Thickness(
+			pad.Left + horizontalZone,
+			pad.Top + verticalZone,
+			pad.Right + horizontalZone,
+			pad.Bottom + verticalZone);
 	}
 
 	private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
@@ -389,18 +396,32 @@ public partial class GroupItemsControl : TemplatedControl {
 
 		// Above the top group -> new group at the top.
 		if (p.Y < first.Top) {
-			SetNewGroupTarget(0, srcCount, new Rect(0, first.Top - zone / 2 - 1.5, Bounds.Width, 3));
+			SetNewGroupTarget(0, srcCount, new Rect(first.Left, first.Top - zone / 2 - 1.5, first.Width, 3));
 			return;
 		}
 
 		// Below the bottom group -> new group at the bottom.
 		if (p.Y > last.Bottom) {
-			SetNewGroupTarget(groups.Count, srcCount, new Rect(0, last.Bottom + zone / 2 - 1.5, Bounds.Width, 3));
+			SetNewGroupTarget(groups.Count, srcCount, new Rect(last.Left, last.Bottom + zone / 2 - 1.5, last.Width, 3));
 			return;
 		}
 
-		// Between the top and bottom edge of the groups: the group whose vertical extent contains the
-		// pointer (or, in the gap between two groups, the nearest one) receives the item as its last item.
+		// The space between groups creates a new level instead of appending to a neighbouring group.
+		double fraction = Math.Clamp(NewGroupEdgeFraction, 0, 0.5);
+		for (int g = 1; g < groups.Count; g++) {
+			var upper = GroupRect(groups[g - 1]);
+			var lower = GroupRect(groups[g]);
+			double zoneTop = upper.Bottom - upper.Height * fraction;
+			double zoneBottom = lower.Top + lower.Height * fraction;
+
+			if (p.Y >= zoneTop && p.Y <= zoneBottom) {
+				double yPos = (upper.Bottom + lower.Top) / 2;
+				SetNewGroupTarget(g, srcCount, new Rect(upper.Left, yPos - 1.5, upper.Width, 3));
+				return;
+			}
+		}
+
+		// Otherwise, choose the group whose vertical extent contains the pointer, or the nearest group.
 		int bestGroup = 0;
 		double bestDist = double.MaxValue;
 		for (int g = 0; g < groups.Count; g++) {
@@ -416,14 +437,23 @@ public partial class GroupItemsControl : TemplatedControl {
 		var groupRect = GroupRect(group);
 		var children = ItemsPanelOf(group).Children;
 
-		// Always append: index == Count. Indicator sits below the last item.
+		// Insert before or after the topic under the pointer.
 		int index = children.Count;
 		double y = children.Count > 0
 			? ItemRect(group, children[^1]).Bottom
 			: groupRect.Top + group.Padding.Top;
 
-		// The dragged item already is the last item of this group -> nothing would change.
-		if (bestGroup == _dragGroup && _dragIndex == children.Count - 1) {
+		for (int i = 0; i < children.Count; i++) {
+			var itemRect = ItemRect(group, children[i]);
+			if (p.Y < itemRect.Center.Y) {
+				index = i;
+				y = itemRect.Top;
+				break;
+			}
+		}
+
+		// These two insertion points leave the dragged item in its current position.
+		if (bestGroup == _dragGroup && (index == _dragIndex || index == _dragIndex + 1)) {
 			ClearTarget();
 			return;
 		}
