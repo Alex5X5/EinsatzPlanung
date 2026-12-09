@@ -143,8 +143,8 @@ public partial class App : Application {
 		Dispatcher.Invoke(() => {
 			if (theme.Equals("dark", StringComparison.OrdinalIgnoreCase)) {
 				RequestedThemeVariant = ThemeVariant.Dark;
-			} else if (theme.Equals("dark", StringComparison.OrdinalIgnoreCase)) {
-				RequestedThemeVariant = ThemeVariant.Dark;
+			} else if (theme.Equals("light", StringComparison.OrdinalIgnoreCase)) {
+				RequestedThemeVariant = ThemeVariant.Light;
 			} else {
 				throw new InvalidOperationException($"{theme} is not a valid theme.");
 			}
