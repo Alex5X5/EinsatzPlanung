@@ -8,14 +8,22 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <ContentPresenter Content="{TemplateBinding Content}"
-                                Background="{TemplateBinding Background}"/>
+                                  Background="{TemplateBinding Background}"/>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^ Border">
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+        </Style>
+        
+        <Style Selector="^:checked Border">
+            <Setter Property="BorderThickness" Value="4"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+        </Style>
+
     </Style>
 
-    <Style Selector="Border.frame">
-        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
-    </Style>
     <Style Selector="RadioButton.imageCard:pointerover Border.frame">
         <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
     </Style>

@@ -35,13 +35,13 @@
                          Classes="imageCard"
                          GroupName="SettingsImages"
                          HorizontalAlignment="Center"
-                         VerticalAlignment="Top"
+                         VerticalAlignment="Center"
                          IsChecked="{Binding LevelSelected}"
                          Command="{Binding SelectLevelCommand}">
                 <Grid>
                     <Border CornerRadius="12"
                             ClipToBounds="True"
-                            Padding="10"
+                            Padding="0"
                             Background="{DynamicResource AppBackgroundBrush}">
                         <Image Stretch="Uniform">
                             <Image.Source>
@@ -49,11 +49,6 @@
                             </Image.Source>
                         </Image>
                     </Border>
-
-                    <Border Classes="frame"
-                            BorderThickness="2"
-                            CornerRadius="12"
-                            IsHitTestVisible="False"/>
                 </Grid>
             </RadioButton>
 
@@ -61,13 +56,13 @@
                          Classes="imageCard"
                          GroupName="SettingsImages"
                          HorizontalAlignment="Center"
-                         VerticalAlignment="Top"
+                         VerticalAlignment="Center"
                          IsChecked="{Binding GroupSelected}"
                          Command="{Binding SelectGroupCommand}">
                 <Grid>
                     <Border CornerRadius="12"
                             ClipToBounds="True"
-                            Padding="10"
+                            Padding="0"
                             Background="{DynamicResource AppBackgroundBrush}">
                         <Image Stretch="Uniform">
                             <Image.Source>
@@ -75,11 +70,6 @@
                             </Image.Source>
                         </Image>
                     </Border>
-
-                    <Border Classes="frame"
-                            BorderThickness="2"
-                            CornerRadius="12"
-                            IsHitTestVisible="False"/>
                 </Grid>
             </RadioButton>
         </Grid>
