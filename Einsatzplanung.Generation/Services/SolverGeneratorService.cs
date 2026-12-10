@@ -17,9 +17,9 @@ public class SolverGeneratorService : IGeneratorService {
 	
 	private const int MaxConcurrentGroupsPerTeacher = 7;
 
-	private const long PreferGroupTeacherWeight = 10;
-	private const long PreferSameTeacherWeight = 3;
-	private const long AvoidParallelAssignmentsWeight  = 3;
+	private const long PreferGroupTeacherWeight = 7;
+	private const long PreferSameTeacherWeight = 2;
+	private const long AvoidParallelAssignmentsWeight = 3;
 
 	private IEntityService<AgeGroup> ageGroupService;
 	private IEntityService<Group> groupService;
