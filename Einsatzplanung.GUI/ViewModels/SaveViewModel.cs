@@ -39,9 +39,6 @@ public partial class SaveViewModel : ViewModelBase {
 	[ObservableProperty]
 	private string selectedFolderPath = PathService.DOWNLOADS_DIRECTORY;
 
-	[ObservableProperty]
-	private string errorString = "";
-
 	private static readonly Color OkColor = Color.FromArgb(255, 76, 175, 80);	
 	private static readonly Color ErrorColor = Color.FromArgb(255, 244, 67, 54);
 
@@ -83,7 +80,6 @@ public partial class SaveViewModel : ViewModelBase {
 
 	[RelayCommand]
 	private async Task Export() {
-		ErrorString = ""; //Resetting Error Message when trying to export again
 		IPopupService popupService = App.GetRequiredService<IPopupService>();
 		var generator = App.GetRequiredService<SolverGeneratorService>();
 		var export = App.GetRequiredService<IPlanExportService>();
@@ -91,7 +87,6 @@ public partial class SaveViewModel : ViewModelBase {
 			GroupsToExport = ClassesNamesForSave.Select(card => new KeyValuePair<Guid, bool>(card.Config.Id, card.IsSelected)).ToDictionary()
 		};
 		try {
-			MessageColor = new SolidColorBrush(OkColor);
 			var watch = Stopwatch.StartNew();
 			var plan = await generator.GeneratePlanAsync(config);
 			await export.ExportPlanAsync(GetFileName(), plan);
@@ -99,7 +94,6 @@ public partial class SaveViewModel : ViewModelBase {
 			watch.Stop();
 			Console.WriteLine($"Generating took {watch.ElapsedMilliseconds} ms");
 		} catch(Exception e) {
-			ErrorString = e.Message;
 			_ = popupService.WarnAsync("Fehler", e.Message);
 		}
 	}

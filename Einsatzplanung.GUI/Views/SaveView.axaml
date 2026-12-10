@@ -46,14 +46,5 @@
                     FontSize="14"
                     Foreground="#4CAF50" />
 
-        <TextBlock Grid.Row="3"
-                    Text="{Binding ErrorString}"  
-                    HorizontalAlignment="Center"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap"
-                    Margin="30,0,30,0"
-                    FontSize="14"
-                    Foreground="{Binding MessageColor}" />
-
     </Grid>
 </UserControl>
