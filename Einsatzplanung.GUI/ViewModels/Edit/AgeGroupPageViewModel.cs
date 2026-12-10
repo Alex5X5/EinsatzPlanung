@@ -86,7 +86,6 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 	[RelayCommand]
 	private void RedirectToCard(object card) {
 		if (card is AgeGroupCardViewModel ageCard) {
-			Console.WriteLine("fired redirect event!");
 			ActiveCard?.IsActive = false;
 			ActiveCard = ageCard;
 			ActiveCard.IsActive = true;

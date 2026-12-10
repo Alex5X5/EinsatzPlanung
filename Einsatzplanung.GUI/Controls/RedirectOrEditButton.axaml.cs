@@ -62,7 +62,6 @@ public partial class RedirectOrEditButton : TemplatedControl {
 
 	private void UpdateActivePseudoClass() {
 		PseudoClasses.Set(":active", IsActive);
-		Console.WriteLine($"is active for card '{Text}' changed to {IsActive}");
 	}
 
 	protected override void OnApplyTemplate(TemplateAppliedEventArgs e) {
