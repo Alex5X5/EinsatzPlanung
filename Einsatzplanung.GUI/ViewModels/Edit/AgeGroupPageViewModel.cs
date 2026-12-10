@@ -1,17 +1,4 @@
-﻿using Einsatzplanung.GUI.Services;
-
-namespace Einsatzplanung.GUI.ViewModels.Edit;
-
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-
-using DocumentFormat.OpenXml.Drawing.Charts;
-
-using Einsatzplanung.Excel.Interfaces;
-using Einsatzplanung.GUI.Interfaces;
-using Einsatzplanung.Input.Interfaces;
-using Einsatzplanung.Types.Models;
-using Einsatzplanung.Types.Models.Configuration;
+﻿namespace Einsatzplanung.GUI.ViewModels.Edit;
 
 using System;
 using System.Collections.Generic;
@@ -20,6 +7,15 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using Einsatzplanung.Excel.Interfaces;
+using Einsatzplanung.GUI.Interfaces;
+using Einsatzplanung.GUI.Services;
+using Einsatzplanung.Input.Interfaces;
+using Einsatzplanung.Types.Models.Configuration;
 
 public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 
@@ -166,7 +162,7 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 						var teacherOption = await teacherService.TryGetByIdAsync(groupCard.Config.Teacher.Id, token);
 						if (teacherOption.Success) {
 							List<int> schoolWeeks = [];
-							List<string> invalidWeeks = [];
+							List<(string week, string group)> invalidWeeks = [];
 
 							var entries = groupCard.SchoolWeeks
 								.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -175,13 +171,15 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 								if (int.TryParse(entry, out var week))
 									schoolWeeks.Add(week);
 								else
-									invalidWeeks.Add(entry);
+									invalidWeeks.Add((entry, groupCard.Header));
 							}
 
 							bool schoolWeeksValid = invalidWeeks.Count == 0;
-							if (!schoolWeeksValid)
-								Console.WriteLine($"error in week {string.Join(" and ", invalidWeeks)}");
-							
+							if (!schoolWeeksValid) {
+								var messages = invalidWeeks.Select(error => $"Fehler bei Klasse {error.group} bei Woche \"{error.week}\"");
+								Console.WriteLine(string.Join(Environment.NewLine, messages));
+							}
+								
 							var group = new GroupConfig() {
 								Id = groupCard.Config.Id,
 								Name = groupCard.Header,
