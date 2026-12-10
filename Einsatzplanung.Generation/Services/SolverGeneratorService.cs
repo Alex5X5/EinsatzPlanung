@@ -15,10 +15,11 @@ using System.Threading.Tasks;
 
 public class SolverGeneratorService : IGeneratorService {
 	
-	private const int MaxConcurrentGroupsPerTeacher = 2;
+	private const int MaxConcurrentGroupsPerTeacher = 7;
 
-	private const long PreferGroupTeacherWeight = 1;
+	private const long PreferGroupTeacherWeight = 10;
 	private const long PreferSameTeacherWeight = 1;
+	private const long PreferSingleGroupWeight  = 1;
 
 	private IEntityService<AgeGroup> ageGroupService;
 	private IEntityService<Group> groupService;
@@ -311,10 +312,22 @@ public class SolverGeneratorService : IGeneratorService {
 	/// Prefer the <see cref="Group.Teacher"/> of a <see cref="Group"/> over others if possible
 	/// </summary>
 	private void AddPreferGroupTeacherObjective(List<LinearExpr> preferenceTerms) {
+		var unresolved = new HashSet<string>();
+		var cannotTeach = 0;
+
 		for (var s = 0; s < Slots.Count; s++) {
-			var preferredIndex = Teachers.IndexOf(Slots[s].Group.Teacher);
-			if (preferredIndex >= 0 && DoesTeachBySlotAndTeacher.TryGetValue((s, preferredIndex), out var x)) {
-				preferenceTerms.Add(LinearExpr.Term(x, PreferGroupTeacherWeight));
+			var group = Slots[s].Group;
+			var preferredIndex = Teachers.FindIndex(t => group.Teacher != null && t.Id == group.Teacher.Id);
+
+			if (preferredIndex < 0) {
+				unresolved.Add(group.Name);
+				continue;
+			}
+
+			if (DoesTeachBySlotAndTeacher.TryGetValue((s, preferredIndex), out var x)) {
+				preferenceTerms.Add(LinearExpr.Term(x, -PreferGroupTeacherWeight));
+			} else {
+				cannotTeach++;
 			}
 		}
 	}
@@ -352,6 +365,32 @@ public class SolverGeneratorService : IGeneratorService {
 				}
 
 				preferenceTerms.Add(LinearExpr.Term(teacherUsed, PreferSameTeacherWeight));
+			}
+		}
+	}
+
+	private void AddPreferSingleGroupObjective(List<LinearExpr> preferenceTerms) {
+		var slotsByWeek = Slots
+			.Select((slot, index) => (slot, index))
+			.GroupBy(p => p.slot.Week);
+
+		foreach (var slotsAtWeek in slotsByWeek) {
+			for (var teacherIndex = 0; teacherIndex < Teachers.Count; teacherIndex++) {
+				var vars = slotsAtWeek
+					.Where(p => DoesTeachBySlotAndTeacher.ContainsKey((p.index, teacherIndex)))
+					.Select(p => DoesTeachBySlotAndTeacher[(p.index, teacherIndex)])
+					.ToList();
+
+				if (vars.Count <= 1)
+					continue;
+
+				var load = LinearExpr.Sum(vars);
+
+				for (var k = 1; k < Math.Min(vars.Count, MaxConcurrentGroupsPerTeacher); k++) {
+					var above = Model.NewBoolVar($"over_{slotsAtWeek.Key:yyyyMMdd}_t{teacherIndex}_{k}");
+					Model.Add(load <= k).OnlyEnforceIf(above.Not());
+					preferenceTerms.Add(LinearExpr.Term(above, PreferSingleGroupWeight * k));
+				}
 			}
 		}
 	}
@@ -442,6 +481,7 @@ public class SolverGeneratorService : IGeneratorService {
 
 		AddPreferGroupTeacherObjective(preferenceTerms);
 		AddPreferSameTeacherObjective(preferenceTerms);
+		AddPreferSingleGroupObjective(preferenceTerms);
 
 		Model.Minimize(LinearExpr.Sum(preferenceTerms));
 
