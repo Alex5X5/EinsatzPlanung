@@ -19,7 +19,8 @@
                                   HorizontalSpacing="10"
                                   VerticalSpacing="20"
                                   ItemMovedCommand="{Binding CardMovedCommand}"
-                                  IsVisible="{Binding ShowLevelView}">
+                                  IsVisible="{Binding ShowLevelView}"
+                                  ToolTip.Tip="Die Ebenen werden von oben nach unten eingeplant. Verschiebe Themen in eine andere Ebene, um ihren Planungszeitraum zu ändern.">
                 <ct:LevelItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TopicCardViewModel">
                         <ct:RemovableCard RemoveButtonCommand="{Binding RemoveCommand}">
@@ -54,7 +55,8 @@
                                   ItemMovedCommand="{Binding CardMovedCommand}"
                                   GroupBackground="{DynamicResource CardBackgroundBrush}"
                                   GroupBorderBrush="{DynamicResource CardBorderBrush}"
-                                  IsVisible="{Binding ShowGroupsView}">
+                                  IsVisible="{Binding ShowGroupsView}"
+                                  ToolTip.Tip="Die Ebenen werden von oben nach unten eingeplant. Verschiebe Themen in eine andere Ebene, um ihren Planungszeitraum zu ändern.">
                 
                 <ct:GroupItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TopicCardViewModel">
@@ -88,6 +90,6 @@
                     </DataTemplate>
                 </ct:GroupItemsControl.ItemTemplate>
             </ct:GroupItemsControl>
-        </Panel>		
+        </Panel>
 	</ScrollViewer>
 </UserControl>
