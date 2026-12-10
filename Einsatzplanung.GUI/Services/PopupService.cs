@@ -3,6 +3,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Threading;
 
 using Einsatzplanung.GUI.Interfaces;
 using Einsatzplanung.GUI.ViewModels.PopUp;
@@ -37,20 +38,26 @@ public class PopupService : IPopupService {
 	}
 
 	public async Task<bool> ConfirmAsync(string title, string message) {
-		Window owner = GetOwner();
-		var window = CreateConfirmPopup(title, message);
-		return await window.ShowDialog<bool>(owner);
+		return await Dispatcher.UIThread.InvokeAsync(async () => {
+			Window owner = GetOwner();
+			var window = CreateConfirmPopup(title, message);
+			return await window.ShowDialog<bool>(owner);
+		});
 	}
 
 	public async Task NotifyAsync(string title, string message) {
-		Window owner = GetOwner();
-		var window = CreateNotifyPopup(title, message);
-		await window.ShowDialog(owner);
+		await Dispatcher.UIThread.InvokeAsync(async () => {
+			Window owner = GetOwner();
+			var window = CreateNotifyPopup(title, message);
+			await window.ShowDialog(owner);
+		});
 	}
 
 	public async Task WarnAsync(string title, string message = "Ein fehler ist aufgetreten!") {
-		Window owner = GetOwner();
-		var window = CreateNotifyPopup(title, message, true);
-		await window.ShowDialog(owner);
+		await Dispatcher.UIThread.InvokeAsync(async () => {
+			Window owner = GetOwner();
+			var window = CreateNotifyPopup(title, message, true);
+			await window.ShowDialog(owner);
+		});
 	}
 }

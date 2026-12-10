@@ -177,7 +177,8 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 							bool schoolWeeksValid = invalidWeeks.Count == 0;
 							if (!schoolWeeksValid) {
 								var messages = invalidWeeks.Select(error => $"Fehler bei Klasse {error.group} bei Woche \"{error.week}\"");
-								Console.WriteLine(string.Join(Environment.NewLine, messages));
+								var message = string.Join(Environment.NewLine, messages);
+								_ = App.GetRequiredService<IPopupService>().WarnAsync("Fehlerhafte Eingabe", message);
 							}
 								
 							var group = new GroupConfig() {
