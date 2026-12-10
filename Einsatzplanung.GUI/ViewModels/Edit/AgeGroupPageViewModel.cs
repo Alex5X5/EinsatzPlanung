@@ -2,6 +2,17 @@
 
 namespace Einsatzplanung.GUI.ViewModels.Edit;
 
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+using DocumentFormat.OpenXml.Drawing.Charts;
+
+using Einsatzplanung.Excel.Interfaces;
+using Einsatzplanung.GUI.Interfaces;
+using Einsatzplanung.Input.Interfaces;
+using Einsatzplanung.Types.Models;
+using Einsatzplanung.Types.Models.Configuration;
+
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -9,15 +20,6 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-
-using Einsatzplanung.Excel.Interfaces;
-using Einsatzplanung.GUI.Interfaces;
-using Einsatzplanung.Input.Interfaces;
-using Einsatzplanung.Types.Models;
-using Einsatzplanung.Types.Models.Configuration;
 
 public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 
@@ -163,14 +165,28 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 
 						var teacherOption = await teacherService.TryGetByIdAsync(groupCard.Config.Teacher.Id, token);
 						if (teacherOption.Success) {
+							List<int> schoolWeeks = [];
+							List<string> invalidWeeks = [];
+
+							var entries = groupCard.SchoolWeeks
+								.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+							foreach (var entry in entries) {
+								if (int.TryParse(entry, out var week))
+									schoolWeeks.Add(week);
+								else
+									invalidWeeks.Add(entry);
+							}
+
+							bool schoolWeeksValid = invalidWeeks.Count == 0;
+							if (!schoolWeeksValid)
+								Console.WriteLine($"error in week {string.Join(" and ", invalidWeeks)}");
+							
 							var group = new GroupConfig() {
 								Id = groupCard.Config.Id,
 								Name = groupCard.Header,
 								Teacher = teacherOption.Value!,
-								SchoolWeeks = groupCard.SchoolWeeks
-									.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-									.Select(int.Parse)
-									.ToList(),
+								SchoolWeeks = schoolWeeks,
 								Blocks = blocks,
 							};
 
