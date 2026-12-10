@@ -18,8 +18,8 @@ public class SolverGeneratorService : IGeneratorService {
 	private const int MaxConcurrentGroupsPerTeacher = 7;
 
 	private const long PreferGroupTeacherWeight = 10;
-	private const long PreferSameTeacherWeight = 1;
-	private const long PreferSingleGroupWeight  = 1;
+	private const long PreferSameTeacherWeight = 3;
+	private const long AvoidParallelAssignmentsWeight  = 3;
 
 	private IEntityService<AgeGroup> ageGroupService;
 	private IEntityService<Group> groupService;
@@ -369,7 +369,7 @@ public class SolverGeneratorService : IGeneratorService {
 		}
 	}
 
-	private void AddPreferSingleGroupObjective(List<LinearExpr> preferenceTerms) {
+	private void AddAvoidParallelAssignmentsObjective(List<LinearExpr> preferenceTerms) {
 		var slotsByWeek = Slots
 			.Select((slot, index) => (slot, index))
 			.GroupBy(p => p.slot.Week);
@@ -389,7 +389,7 @@ public class SolverGeneratorService : IGeneratorService {
 				for (var k = 1; k < Math.Min(vars.Count, MaxConcurrentGroupsPerTeacher); k++) {
 					var above = Model.NewBoolVar($"over_{slotsAtWeek.Key:yyyyMMdd}_t{teacherIndex}_{k}");
 					Model.Add(load <= k).OnlyEnforceIf(above.Not());
-					preferenceTerms.Add(LinearExpr.Term(above, PreferSingleGroupWeight * k));
+					preferenceTerms.Add(LinearExpr.Term(above, AvoidParallelAssignmentsWeight * k));
 				}
 			}
 		}
@@ -481,7 +481,7 @@ public class SolverGeneratorService : IGeneratorService {
 
 		AddPreferGroupTeacherObjective(preferenceTerms);
 		AddPreferSameTeacherObjective(preferenceTerms);
-		AddPreferSingleGroupObjective(preferenceTerms);
+		AddAvoidParallelAssignmentsObjective(preferenceTerms);
 
 		Model.Minimize(LinearExpr.Sum(preferenceTerms));
 
