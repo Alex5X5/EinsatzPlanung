@@ -8,6 +8,7 @@ public class TopicConfig : Config {
 	public required string Color { set; get; }
 	public required string Level { set; get; }
 	public required bool HasDate { set; get; }
+	public bool HasFixedTeacher { set; get; }
 
 	public override string ToString() {
 		return $"Topic[Name={Name}, Color={Color}";
@@ -18,6 +19,7 @@ public class TopicConfig : Config {
 		Name = "",
 		Color = "#FFFFFF",
 		Level = "1",
-		HasDate = false
+		HasDate = false,
+		HasFixedTeacher = false
 	};
 }

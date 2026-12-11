@@ -60,6 +60,9 @@ public class AgeGroupService : EntitiyServiceBase<AgeGroup, AgeGroupConfig> {
 			Id = config.Id,
 			Topic = await topicService.MapConfigDataAsync(config.Topic),
 			Count = config.Count,
+			FixedTeacher = config.FixedTeacher is null
+				? null
+				: await teacherService.MapConfigDataAsync(config.FixedTeacher),
 			From = config.From,
 			To = config.To
 		};

@@ -6,6 +6,7 @@ public class BlockConfig : Config {
 	
 	public int Count { get; init; }
 	public required TopicConfig Topic { get; init; }
+	public TeacherConfig? FixedTeacher { get; set; }
 
 	public DateTime? From { set; get; } = null;
 	public DateTime? To { set; get; } = null;

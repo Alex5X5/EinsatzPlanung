@@ -137,6 +137,10 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 									Id = blockCard.Config.Id,
 									Count = int.TryParse(blockCard.Count, out var count) ? count : blockCard.Config.Count,
 									Topic = topicOption.Value!,
+									FixedTeacher = topicOption.Value!.HasFixedTeacher &&
+										!string.IsNullOrWhiteSpace(blockCard.FixedTeacherAbbreviation)
+										? await teacherService.GetByAbbreviationAsync(blockCard.FixedTeacherAbbreviation)
+										: null,
 									From = null,
 									To = null
 								};

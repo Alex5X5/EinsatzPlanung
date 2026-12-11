@@ -50,7 +50,8 @@ public partial class TopicViewModel : ViewModelBase, IEditViewChild {
 			Name = "",
 			Color = "#FFFFFF",
 			Level = Convert.ToString(Cards.Count),
-			HasDate = false
+			HasDate = false,
+			HasFixedTeacher = false
 		};
 		ObservableCollection<TopicCardViewModel> col = [];
 		col.Add(new TopicCardViewModel(topic, RemoveCardCommand, Cards.Count));
@@ -146,7 +147,8 @@ public partial class TopicViewModel : ViewModelBase, IEditViewChild {
 						Name = card.Header,
 						Level = levelIndex.ToString(),
 						Color = card.SelectedColor.ToRgbHex(),
-						HasDate = card.HasDate
+						HasDate = card.HasDate,
+						HasFixedTeacher = card.Topic.HasFixedTeacher
 					};
 					topics.Add(topic);
 				}

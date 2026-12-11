@@ -21,13 +21,15 @@ public class TopicExportService : IConfigExportService<TopicConfig> {
 		await Task.Run(() => {
 
 			Table table = new();
-			table.AddRow(["Thema", "Farbe", "Level"]);
+			table.AddRow(["Thema", "Farbe", "Level", "Fester Zeitraum", "Fester Ausbilder"]);
 
 			foreach (TopicConfig topic in topics) {
 				table.AddRow([
 					topic.Name,
 					topic.Color,
-					topic.Level
+					topic.Level,
+					topic.HasDate ? "Ja" : "Nein",
+					topic.HasFixedTeacher ? "Ja" : "Nein"
 				]);
 			}
 

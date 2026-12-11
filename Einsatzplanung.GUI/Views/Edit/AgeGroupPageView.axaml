@@ -105,7 +105,8 @@
                                                     <StackPanel Orientation="Vertical"
                                                                 Spacing="10">
                                                         
-                                                        <Grid ColumnDefinitions="19*, *, 3*"
+                                                        <Grid ColumnDefinitions="*, 100, 100"
+                                                              ColumnSpacing="8"
                                                               HorizontalAlignment="Stretch">
                                                     
                                                             <ct:NoScrollComboBox Grid.Column="0"
@@ -116,6 +117,17 @@
                                                                                  VerticalAlignment="Stretch"
                                                                                  VerticalContentAlignment="Center"
                                                                                  ToolTip.Tip="Der Name des Themas"/>
+
+                                                            <ct:NoScrollComboBox Grid.Column="1"
+                                                                                 IsVisible="{Binding HasFixedTeacher}"
+                                                                                 ItemsSource="{Binding TeacherAbbreviations}"
+                                                                                 SelectedItem="{Binding FixedTeacherAbbreviation, Mode=TwoWay}"
+                                                                                 PlaceholderText="Ausbilder"
+                                                                                 Foreground="{DynamicResource AppForegroundBrush}"
+                                                                                 HorizontalAlignment="Stretch"
+                                                                                 VerticalAlignment="Stretch"
+                                                                                 VerticalContentAlignment="Center"
+                                                                                 ToolTip.Tip="Fester Ausbilder für dieses Thema"/>
 
                                                             <TextBox Grid.Column="2"
                                                                      Text="{Binding Count, Mode=TwoWay}"

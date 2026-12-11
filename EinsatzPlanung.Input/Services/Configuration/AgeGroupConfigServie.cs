@@ -116,10 +116,16 @@ public class AgeGroupConfigService : ConfigServiceBase<AgeGroupConfig> {
 
 						List<BlockConfig> blocks = [];
 						foreach (var oldBlock in oldGroup.Blocks) {
+							var topic = await topicService.GetByIdAsync(oldBlock.Topic.Id, token)
+								?? await topicService.GetByNameAsync(oldBlock.Topic.Name)
+								?? oldBlock.Topic;
 							var block = new BlockConfig() {
 								Id = oldBlock.Id,
 								Count = oldBlock.Count,
-								Topic = await topicService.GetByIdAsync(oldBlock.Topic.Id) ?? TopicConfig.Default,
+								Topic = topic,
+								FixedTeacher = oldBlock.FixedTeacher is null
+									? null
+									: await teacherService.GetByIdAsync(oldBlock.FixedTeacher.Id),
 								From = oldBlock.From,
 								To = oldBlock.To
 							};
