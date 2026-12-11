@@ -17,9 +17,9 @@ public class SolverGeneratorService : IGeneratorService {
 	
 	private const int MaxConcurrentGroupsPerTeacher = 7;
 
-	private const long PreferGroupTeacherWeight = 7;
-	private const long PreferSameTeacherWeight = 2;
-	private const long AvoidParallelAssignmentsWeight = 3;
+	private const long PreferGroupTeacherWeight = 2;
+	private const long PreferSameTeacherWeight = 3;
+	private const long AvoidParallelAssignmentsWeight = 5;
 
 	private IEntityService<AgeGroup> ageGroupService;
 	private IEntityService<Group> groupService;
@@ -447,7 +447,14 @@ public class SolverGeneratorService : IGeneratorService {
 					})
 					.ToArray()));
 	}
-	
+
+	private List<(string color, string name)> GetLegendItems() {
+		return Groups.SelectMany(group => group.Blocks)
+			.DistinctBy(block => block.Topic.Name)
+			.Select(block => (block.Topic.Color, block.Topic.Name))
+			.ToList();
+	}
+
 	private Dictionary<Group, string> GetAgeGroupNames(List<AgeGroup> ageGroups) {
 		return Groups
 			.ToDictionary(
@@ -494,6 +501,7 @@ public class SolverGeneratorService : IGeneratorService {
 
 		var plan = SolveModel(config, solver);
 		plan.DayKinds = GetDayKinds();
+		plan.LegendItems = GetLegendItems();
 		var ageGroups = await ageGroupService.GetEntitiesAsync();
 		plan.AgeGroupNames = GetAgeGroupNames(ageGroups);
 		return plan;

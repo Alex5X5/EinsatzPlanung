@@ -1,17 +1,17 @@
 namespace Einsatzplanung.Excel.Services;
 
+using ClosedXML.Excel;
+
+using Einsatzplanung.Excel.Interfaces;
+using Einsatzplanung.Types.Models;
+using Einsatzplanung.Types.Models.Generation;
+using Einsatzplanung.Util.Services;
+
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
-
-using ClosedXML.Excel;
-
-using Einsatzplanung.Excel.Interfaces;
-using Einsatzplanung.Util.Services;
-using Einsatzplanung.Types.Models;
-using Einsatzplanung.Types.Models.Generation;
 using System.Threading.Tasks;
 
 public sealed class PlanExportService : IPlanExportService {
@@ -31,6 +31,10 @@ public sealed class PlanExportService : IPlanExportService {
 	private const int WEEK_COLUMN = 5;
 	private const int DATA_START_ROW = 6;
 	private const int DATA_START_COLUMN = 6;
+	private const int EXPLAINATION_START_ROW = 6;
+	private const int EXPLAINATION_START_COLUMN = 4;
+
+	private const int ROWS_PER_GROUP = 5;
 
 	private const double DAY_ROW_HEIGHT = 60.0;
 
@@ -76,6 +80,24 @@ public sealed class PlanExportService : IPlanExportService {
 			cell.Value = weekStart.ToString("dd.MM.yyyy");
 			cell.Style.Alignment.SetTextRotation(90);
 			colIndex++;
+		}
+	}
+
+	private void SetExplaination(IXLWorksheet worksheet, List<(string color, string name)> legendItems, int groupCount) {
+		int startRow = DATA_START_ROW + groupCount * ROWS_PER_GROUP + 3;
+		worksheet.Cell(startRow, EXPLAINATION_START_COLUMN - 1).Value = "Legende:";
+		int i = 0;
+		foreach (var item in legendItems) {
+			int row = startRow + (i % 5);
+			int col = EXPLAINATION_START_COLUMN + (int)Math.Floor(i / 5.0) * 8;
+			if (ColorTranslator.FromHtml(item.color) is var color && color != Color.Empty) {
+				var xLColor = XLColor.FromColor(color);
+				worksheet.Cell(row, col).Style.Fill.BackgroundColor = xLColor;
+			} else {
+				Console.WriteLine($"error converting color {item.color}");
+			}
+			worksheet.Cell(row, col + 1).Value = item.name;
+			i++;
 		}
 	}
 	
@@ -128,6 +150,7 @@ public sealed class PlanExportService : IPlanExportService {
 				SetWeekMarkers(worksheet, weeks);
 
 				// Data rows
+				int maxColIndex = DATA_START_COLUMN;
 				int rowIndex = DATA_START_ROW;
 				foreach (var (group, assignments) in plan.Assignments) {
 					// 5 rows per group (Mo-Fr)
@@ -138,9 +161,10 @@ public sealed class PlanExportService : IPlanExportService {
 						worksheet.Cell(rowIndex, TEACHER_COLUMN).Value = day == 0 ? group.Teacher.Abbreviation : "";
 						worksheet.Cell(rowIndex, DAY_COLUMN).Value = GetDayName(day);
 						var border = worksheet.Cell(rowIndex, DAY_COLUMN).Style.Border;
-						
+
 						int colIndex = DATA_START_COLUMN;
 						foreach (var weekStart in weeks) {
+							maxColIndex = Math.Max(colIndex, maxColIndex);
 							var daykinds = plan.DayKinds[group][weekStart];
 							var cell = worksheet.Cell(rowIndex, colIndex);
 							cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
@@ -173,13 +197,17 @@ public sealed class PlanExportService : IPlanExportService {
 						rowIndex++;
 					}
 				}
+
 				for (int group = 0; group < plan.AgeGroupNames.Keys.Count; group++) {
-					int row = DATA_START_ROW + group * 5;
+					int row = DATA_START_ROW + group * ROWS_PER_GROUP;
 					worksheet.Range(row, 1, row + 4, DATA_START_COLUMN - 1).Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
 					worksheet.Range(row, DATA_START_COLUMN, row + 4, DATA_START_COLUMN + weeks.Count - 1).Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
 				}
 
 				worksheet.Columns().AdjustToContents();
+
+				SetExplaination(worksheet, plan.LegendItems, plan.AgeGroupNames.Count);
+
 				workbook.SaveAs(filePath);
 			});
 	}
