@@ -12,6 +12,7 @@ using Einsatzplanung.Types.Models.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 public partial class SpecializationCardViewModel : ViewModelBase, IRemovableCardViewModel {
 
@@ -20,7 +21,7 @@ public partial class SpecializationCardViewModel : ViewModelBase, IRemovableCard
 	[ObservableProperty]
 	private string header;
 
-	public IReadOnlyList<string> TopicNames { get; }
+	public IReadOnlyList<string> TopicNames { set; get; }
 
 	public IRelayCommand<object> RemoveCommand { init; get; }
 	
@@ -33,8 +34,9 @@ public partial class SpecializationCardViewModel : ViewModelBase, IRemovableCard
 
 		Header = topic.Name;
 		RemoveCommand = removeCommand;
-
-		var topics = topicService.GetDataAsync().Result;
-		TopicNames = topics.Select(x=>x.Name).ToList();
+		Task.Run(async () => {
+			var topics = await topicService.GetDataAsync();
+			TopicNames = topics.Select(x => x.Name).ToList();
+		});
 	}
 }
