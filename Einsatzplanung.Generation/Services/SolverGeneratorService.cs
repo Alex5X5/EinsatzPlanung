@@ -158,14 +158,15 @@ public class SolverGeneratorService : IGeneratorService {
 		Dictionary<(int slot, int trainer), BoolVar> vars = [];
 		for (var s = 0; s < Slots.Count; s++) {
 			for (var t = 0; t < Teachers.Count; t++) {
-				if (Slots[s].Block.Topic.HasFixedTeacher &&
-					Slots[s].Block.FixedTeacher is not null &&
-					Teachers[t].Id != Slots[s].Block.FixedTeacher.Id)
+				var fixedTeacher = Slots[s].Block.FixedTeacher;
+				if (fixedTeacher is not null) {
+					if (Teachers[t].Id != fixedTeacher.Id)
+						continue;
+				} else if (!Teachers[t].CanTeachBlock(Slots[s].Block)) {
 					continue;
-
-				if (Teachers[t].CanTeachBlock(Slots[s].Block)) {
-					vars[(s, t)] = Model.NewBoolVar($"x_s{s}_t{t}");
 				}
+
+				vars[(s, t)] = Model.NewBoolVar($"x_s{s}_t{t}");
 			}
 		}
 		return vars;

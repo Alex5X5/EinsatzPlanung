@@ -24,6 +24,8 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 	private IConfigService<TopicConfig> topicService;
 	private IConfigService<TeacherConfig> teacherService;
 	private readonly IPopupService popupService;
+	private List<TopicConfig> topicConfigs = [];
+	private List<TeacherConfig> teacherConfigs = [];
 
 	public ObservableCollection<AgeGroupCardViewModel> Cards { set; get; }
 
@@ -63,7 +65,13 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 			Groups = []
 		};
 
-		Cards.Add(new AgeGroupCardViewModel(group, RedirectToCardCommand, RemoveCardCommand, Cards.Count));
+		Cards.Add(new AgeGroupCardViewModel(
+			group,
+			RedirectToCardCommand,
+			RemoveCardCommand,
+			topicConfigs,
+			teacherConfigs,
+			Cards.Count));
 	}
 
 	[RelayCommand]
@@ -98,15 +106,20 @@ public partial class AgeGroupPageViewModel : ViewModelBase, IEditViewChild {
 	}
 
 	protected override async Task OnLoadAsync(CancellationToken token) {
-		await configService.UpdateReferencesAsync();
-		var teachers = await teacherService.GetDataAsync(token);
-		List<AgeGroupCardViewModel> cards = await Task.Run(async () => {
-			int i = 0;
-			var ageGroups = await configService.GetDataAsync(token);
-			return ageGroups
-				.Select(g => new AgeGroupCardViewModel(g, RedirectToCardCommand, RemoveCardCommand, i++))
-				.ToList();
-		});
+		await configService.UpdateReferencesAsync(token);
+		topicConfigs = await topicService.GetDataAsync(token);
+		teacherConfigs = await teacherService.GetDataAsync(token);
+		var ageGroups = await configService.GetDataAsync(token);
+		List<AgeGroupCardViewModel> cards = [];
+		for (int i = 0; i < ageGroups.Count; i++)
+			cards.Add(new AgeGroupCardViewModel(
+				ageGroups[i],
+				RedirectToCardCommand,
+				RemoveCardCommand,
+				topicConfigs,
+				teacherConfigs,
+				i));
+
 		Cards.Clear();
 		foreach (var card in cards)
 			Cards.Add(card);

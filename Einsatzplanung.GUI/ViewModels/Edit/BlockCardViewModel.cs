@@ -3,23 +3,17 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Threading.Tasks;
 using System.Linq;
-
-using Avalonia.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using Einsatzplanung.GUI.Interfaces;
-using Einsatzplanung.Input.Interfaces;
 using Einsatzplanung.Types.Models.Configuration;
 
 public partial class BlockCardViewModel : CardViewModel, IRemovableCardViewModel {
 
-	private IConfigService<TopicConfig> topicService;
-
-	private List<TopicConfig> topicConfigs = [];
+	private List<TopicConfig> topicConfigs;
 	private string currentTopicName;
 
 	[ObservableProperty]
@@ -43,8 +37,13 @@ public partial class BlockCardViewModel : CardViewModel, IRemovableCardViewModel
 	
 	public BlockConfig Config { get; private set; }
 
-	public BlockCardViewModel(BlockConfig block, IRelayCommand<object> removeCommand, int index) : base(removeCommand, block.Topic.Name, index) {
-		topicService = App.GetRequiredService<IConfigService<TopicConfig>>();
+	public BlockCardViewModel(
+		BlockConfig block,
+		IRelayCommand<object> removeCommand,
+		List<TopicConfig> topicConfigs,
+		List<TeacherConfig> teacherConfigs,
+		int index) : base(removeCommand, block.Topic.Name, index) {
+		this.topicConfigs = topicConfigs;
 		currentTopicName = block.Topic.Name;
 
 		Config = block;
@@ -52,6 +51,10 @@ public partial class BlockCardViewModel : CardViewModel, IRemovableCardViewModel
 		HasDate = Config.Topic.HasDate;
 		HasFixedTeacher = Config.Topic.HasFixedTeacher;
 		FixedTeacherAbbreviation = Config.FixedTeacher?.Abbreviation ?? "";
+		foreach (var topic in topicConfigs)
+			TopicNames.Add(topic.Name);
+		foreach (var teacher in teacherConfigs)
+			TeacherAbbreviations.Add(teacher.Abbreviation);
 		if (HasDate) {
 			var fromString = block.From.HasValue ? block.From.Value!.ToString("dd.MM.yyyy") : "";
 			var toString = block.To.HasValue ? block.To.Value!.ToString("dd.MM.yyyy") : "";
@@ -70,25 +73,7 @@ public partial class BlockCardViewModel : CardViewModel, IRemovableCardViewModel
 			}
 		};
 
-		_ = LoadOptionsAsync();
-	}
-
-	private async Task LoadOptionsAsync() {
-		var topics = await topicService.GetDataAsync();
-		await Dispatcher.UIThread.InvokeAsync(() => {
-			topicConfigs = topics;
-			TopicNames.Clear();
-			foreach (var topic in topics)
-				TopicNames.Add(topic.Name);
-			UpdateTopicSettings();
-		});
-
-		var teachers = await App.GetRequiredService<IConfigService<TeacherConfig>>().GetDataAsync();
-		await Dispatcher.UIThread.InvokeAsync(() => {
-			TeacherAbbreviations.Clear();
-			foreach (var teacher in teachers)
-				TeacherAbbreviations.Add(teacher.Abbreviation);
-		});
+		UpdateTopicSettings();
 	}
 
 	private void UpdateTopicSettings() {
